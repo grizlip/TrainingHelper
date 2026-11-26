@@ -9,14 +9,18 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+var imagesBase = builder.Configuration["Images:Url"] ?? throw new InvalidOperationException("Image url is not configured in appsettings.json");
+
+logger.Info($"Using {imagesBase} as base for url");
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-// Load exercises once when application starts
-var filePath = Path.Combine(app.Environment.ContentRootPath, "Data", "exercises.json");
 
-var json = await File.ReadAllTextAsync(filePath);
+var jsonWithData = Path.Combine(app.Environment.ContentRootPath, "Data", "exercises.json");
+
+var json = await File.ReadAllTextAsync(jsonWithData);
 
 var exercises = JsonSerializer.Deserialize<List<Exercise>>(json, new JsonSerializerOptions
 {
@@ -24,6 +28,16 @@ var exercises = JsonSerializer.Deserialize<List<Exercise>>(json, new JsonSeriali
 }) ?? [];
 
 logger.Info($"Loaded {exercises.Count} exercises");
+
+var baseUri = new Uri(imagesBase);
+
+foreach (var e in exercises)
+{
+    for (int i = 0; i < e.Images.Count; i++)
+    {
+        e.Images[i] = new Uri(baseUri, e.Images[i]).ToString();
+    }
+}
 
 app.MapGet("/", () => new
 {
