@@ -15,7 +15,7 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
     private ObservableCollection<ExerciseDetails> _exerciseDetails = new ObservableCollection<ExerciseDetails>();
 
     [ObservableProperty]
-    private ExerciseDetails? _selectedExercsie = null;
+    private ExerciseDetails? _selectedExercise = null;
 
     [ObservableProperty]
     private ObservableCollection<Bitmap> _images = new ObservableCollection<Bitmap>();
@@ -27,7 +27,7 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
         _model = model;
     }
 
-    partial void OnSelectedExercsieChanged(ExerciseDetails? value)
+    partial void OnSelectedExerciseChanged(ExerciseDetails? value)
     {
         foreach (var b in Images)
         {
@@ -51,16 +51,16 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
         }
         else
         {
-            _logger.Warn($"No images found for exercsie {value}");
+            _logger.Warn($"No images found for exercise {value}");
         }
     }
 
     [RelayCommand]
     private async Task Loaded()
     {
-        var exercsieDetails = await _model.GetAllExerciseDetailsAsync(CancellationToken.None);
+        var exerciseDetails = await _model.GetAllExerciseDetailsAsync(CancellationToken.None);
 
-        foreach (var a in exercsieDetails)
+        foreach (var a in exerciseDetails)
         {
             ExerciseDetails.Add(a);
         }

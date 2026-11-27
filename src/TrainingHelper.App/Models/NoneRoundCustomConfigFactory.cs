@@ -16,6 +16,6 @@ internal class NoneRoundCustomConfigFactory : IRoundCustomConfigFactory
     {
         public Control ConfigurationControl => new Control();
 
-        public IEnumerable<string> ExercsieImagesPaths => [];
+        public IEnumerable<string> ExerciseImagesPaths => [];
     }
 }

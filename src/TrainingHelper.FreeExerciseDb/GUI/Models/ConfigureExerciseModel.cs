@@ -11,51 +11,51 @@ namespace TrainingHelper.FreeExerciseDb.GUI.Models;
 internal class ConfigureExerciseModel
 {
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
-    private readonly Lazy<Task<ConcurrentDictionary<string, Exercise>>> _exercsies;
-    private readonly string _jsonExercsieFile;
+    private readonly Lazy<Task<ConcurrentDictionary<string, Exercise>>> _exercises;
+    private readonly string _jsonExerciseFile;
     private readonly string _imagesBasePath;
 
     public ConfigureExerciseModel(ISettingsService<FreeExerciseDbConfig> settingsService)
     {
-        _jsonExercsieFile = settingsService.Load().FreeExercsieDbExercsieJson;
+        _jsonExerciseFile = settingsService.Load().FreeExerciseDbExerciseJson;
         _imagesBasePath = settingsService.Load().ImagesPathBase;
 
-        if (!File.Exists(_jsonExercsieFile))
+        if (!File.Exists(_jsonExerciseFile))
         {
-            throw new ArgumentException(nameof(_jsonExercsieFile));
+            throw new ArgumentException(nameof(_jsonExerciseFile));
         }
 
-        _exercsies = new(LoadExercisesAsync, true);
+        _exercises = new(LoadExercisesAsync, true);
     }
 
-    public async Task<ExerciseDetails?> GetExerciseDetailsAsync(string exercsieId, CancellationToken ct)
+    public async Task<ExerciseDetails?> GetExerciseDetailsAsync(string exerciseId, CancellationToken ct)
     {
         ExerciseDetails? result = null;
         try
         {
-            var exercises = await _exercsies.Value;
+            var exercises = await _exercises.Value;
             ct.ThrowIfCancellationRequested();
 
-            if (exercises.TryGetValue(exercsieId, out var exercise))
+            if (exercises.TryGetValue(exerciseId, out var exercise))
             {
-                List<string> imgagesPaths = GetFullPathsOfImages(exercise);
-                result = new ExerciseDetails() { Name = exercise.Name, Id = exercise.Id, ImagesPaths = imgagesPaths };
+                List<string> imagesPaths = GetFullPathsOfImages(exercise);
+                result = new ExerciseDetails() { Name = exercise.Name, Id = exercise.Id, ImagesPaths = imagesPaths };
             }
             else
             {
-                _logger.Warn($"No exercsie {exercsieId} in json file");
+                _logger.Warn($"No exercise {exerciseId} in json file");
             }
         }
         catch (InvalidOperationException ioe)
         {
-            _logger.Error($"More than one exercise with name {exercsieId}", ioe);
+            _logger.Error($"More than one exercise with name {exerciseId}", ioe);
         }
         return result;
     }
 
     public async Task<IEnumerable<ExerciseDetails>> GetAllExerciseDetailsAsync(CancellationToken ct)
     {
-        var exercises = await _exercsies.Value;
+        var exercises = await _exercises.Value;
         ct.ThrowIfCancellationRequested();
 
         return exercises.Values
@@ -67,7 +67,7 @@ internal class ConfigureExerciseModel
     {
         var result = new ConcurrentDictionary<string, Exercise>();
 
-        await using var stream = File.OpenRead(_jsonExercsieFile);
+        await using var stream = File.OpenRead(_jsonExerciseFile);
 
         var options = new JsonSerializerOptions
         {
@@ -95,20 +95,20 @@ internal class ConfigureExerciseModel
 
     private List<string> GetFullPathsOfImages(Exercise exercise)
     {
-        var imgagesPaths = new List<string>();
+        var imagesPaths = new List<string>();
         foreach (var f in exercise.Images)
         {
-            var iamgePath = Path.Combine(_imagesBasePath, f);
-            if (File.Exists(iamgePath))
+            var imagePath = Path.Combine(_imagesBasePath, f);
+            if (File.Exists(imagePath))
             {
-                imgagesPaths.Add(iamgePath);
+                imagesPaths.Add(imagePath);
             }
             else
             {
-                _logger.Warn($"File {iamgePath} does not exists");
+                _logger.Warn($"File {imagePath} does not exists");
             }
         }
 
-        return imgagesPaths;
+        return imagesPaths;
     }
 }

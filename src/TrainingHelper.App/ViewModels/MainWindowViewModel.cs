@@ -62,11 +62,11 @@ internal partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<RoundViewModel> _rounds = [];
 
-    private bool IsCoundownNotInProgress() => !IsCountdownInProgress;
+    private bool IsCountdownNotInProgress() => !IsCountdownInProgress;
 
-    private bool CanStart() => Rounds.Count > 0 && IsCoundownNotInProgress();
+    private bool CanStart() => Rounds.Count > 0 && IsCountdownNotInProgress();
 
-    private bool CanRemoveRound() => SelectedRoundIndex >= 0 && SelectedRoundIndex < Rounds.Count && IsCoundownNotInProgress();
+    private bool CanRemoveRound() => SelectedRoundIndex >= 0 && SelectedRoundIndex < Rounds.Count && IsCountdownNotInProgress();
 
     private readonly MainModel _model;
     private readonly AppSettings _settings;
@@ -106,9 +106,9 @@ internal partial class MainWindowViewModel : ObservableObject
                     {
                         if (e.OldItems?.Count > 0)
                         {
-                            foreach (RoundViewModel olditem in e.OldItems)
+                            foreach (RoundViewModel oldItem in e.OldItems)
                             {
-                                olditem.PropertyChanged -= FirstRound_PropertyChanged;
+                                oldItem.PropertyChanged -= FirstRound_PropertyChanged;
                             }
                         }
                     }
@@ -142,14 +142,14 @@ internal partial class MainWindowViewModel : ObservableObject
         TotalSeconds = (int)value.TotalSeconds;
     }
 
-    private void OnCountdownStateChanged(object? sender, (int SecondsPassed, int TotalSeconds, int CurrentRound, bool Work, string ImagPath) e)
+    private void OnCountdownStateChanged(object? sender, (int SecondsPassed, int TotalSeconds, int CurrentRound, bool Work, string ImagePath) e)
     {
         Work = e.Work;
         Photo?.Dispose();
         Photo = null;
-        if (!string.IsNullOrEmpty(e.ImagPath))
+        if (!string.IsNullOrEmpty(e.ImagePath))
         {
-            Photo = new Bitmap(e.ImagPath);
+            Photo = new Bitmap(e.ImagePath);
             ShowImages = true;
         }
         else
@@ -161,7 +161,7 @@ internal partial class MainWindowViewModel : ObservableObject
         CurrentRound = e.CurrentRound;
     }
 
-    [RelayCommand(CanExecute = nameof(IsCoundownNotInProgress))]
+    [RelayCommand(CanExecute = nameof(IsCountdownNotInProgress))]
     private async Task AddRound()
     {
         Rounds.Add(new RoundViewModel(Interval, Break, true,_factories));

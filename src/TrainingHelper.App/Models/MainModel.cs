@@ -12,7 +12,7 @@ namespace TrainingHelper.App.Models;
 
 internal class MainModel
 {
-    public event EventHandler<(int SecondsPassed, int TotalSeconds, int CurrentRound, bool Work, string ImagPath)>? CountdownStateChanged;
+    public event EventHandler<(int SecondsPassed, int TotalSeconds, int CurrentRound, bool Work, string ImagePath)>? CountdownStateChanged;
     public IReadOnlyCollection<string> AudioDevices => _sound?.SoundDevicesNames ?? Array.Empty<string>();
 
     public string SelectedAudioDevice => _sound?.SelectedAudioDevice ?? string.Empty;

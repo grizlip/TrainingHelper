@@ -11,7 +11,7 @@ namespace TrainingHelper.App.ViewModels;
 
 internal partial class RoundViewModel : ObservableObject, IRoundDefinition
 {
-    public IEnumerable<string> RoundImagesPaths => _roundCustomConfig?.ExercsieImagesPaths ?? Array.Empty<string>();
+    public IEnumerable<string> RoundImagesPaths => _roundCustomConfig?.ExerciseImagesPaths ?? Array.Empty<string>();
 
     [ObservableProperty]
     private TimeSpan _interval;

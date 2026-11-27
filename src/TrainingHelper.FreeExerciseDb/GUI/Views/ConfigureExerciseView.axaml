@@ -42,6 +42,6 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ExerciseDetails}"  SelectedItem="{Binding SelectedExercsie}"/>
+        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ExerciseDetails}"  SelectedItem="{Binding SelectedExercise}"/>
     </Grid>
 </UserControl>

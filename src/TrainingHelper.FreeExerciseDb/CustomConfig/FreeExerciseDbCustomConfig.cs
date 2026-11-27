@@ -9,7 +9,7 @@ namespace TrainingHelper.FreeExerciseDb.CustomConfig;
 internal class FreeExerciseDbCustomConfig : IRoundCustomConfig
 {
     public Control ConfigurationControl { get; }
-    public IEnumerable<string> ExercsieImagesPaths => _configureExerciseViewModel.SelectedExercsie?.ImagesPaths ?? new List<string>();
+    public IEnumerable<string> ExerciseImagesPaths => _configureExerciseViewModel.SelectedExercise?.ImagesPaths ?? new List<string>();
     
     private readonly ConfigureExerciseViewModel _configureExerciseViewModel;
     private readonly ConfigureExerciseModel _model;
