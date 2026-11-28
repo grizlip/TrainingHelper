@@ -41,7 +41,7 @@ internal class MainModel
         _sound?.ChangeAudiDevice(deviceName);
     }
 
-    public async Task StartCountdownAsync(IEnumerable<IRoundDefinition> roundDefinitions)
+    public async Task StartCountdownAsync(IEnumerable<RoundDefinition> roundDefinitions)
     {
         _countdownCts?.Cancel();
         _countdownCts?.Dispose();

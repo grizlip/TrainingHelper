@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using TrainingHelper.Common.Exercise;
 
@@ -16,6 +19,10 @@ internal class NoneRoundCustomConfigFactory : IRoundCustomConfigFactory
     {
         public Control ConfigurationControl => new Control();
 
-        public IEnumerable<string> ExerciseImagesPaths => [];
+        public async IAsyncEnumerable<string> GetImagesPaths([EnumeratorCancellation] CancellationToken ct)
+        {
+            await Task.CompletedTask;
+            yield break;
+        }
     }
 }

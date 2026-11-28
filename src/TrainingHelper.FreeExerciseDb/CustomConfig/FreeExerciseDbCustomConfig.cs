@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using TrainingHelper.Common.Exercise;
 using TrainingHelper.FreeExerciseDb.GUI.Models;
@@ -9,10 +10,11 @@ namespace TrainingHelper.FreeExerciseDb.CustomConfig;
 internal class FreeExerciseDbCustomConfig : IRoundCustomConfig
 {
     public Control ConfigurationControl { get; }
-    public IEnumerable<string> ExerciseImagesPaths => _configureExerciseViewModel.SelectedExercise?.ImagesPaths ?? new List<string>();
-    
+
     private readonly ConfigureExerciseViewModel _configureExerciseViewModel;
+
     private readonly ConfigureExerciseModel _model;
+
     public FreeExerciseDbCustomConfig(ConfigureExerciseModel model)
     {
         _model = model;
@@ -22,5 +24,25 @@ internal class FreeExerciseDbCustomConfig : IRoundCustomConfig
         {
             DataContext = _configureExerciseViewModel
         };
+    }
+
+    public async IAsyncEnumerable<string> GetImagesPaths([EnumeratorCancellation] CancellationToken ct)
+    {
+        var selectedExercise = _configureExerciseViewModel.SelectedExercise;
+        if (selectedExercise != null)
+        {
+            var details = await _model.GetExerciseDetailsAsync(selectedExercise.Id, ct);
+            if (details != null)
+            {
+                foreach (var path in details.ImagesPaths)
+                {
+                    if (ct.IsCancellationRequested)
+                    {
+                        break;
+                    }
+                    yield return path;
+                }
+            }
+        }
     }
 }

@@ -10,6 +10,7 @@ using TrainingHelper.App.Models;
 using TrainingHelper.Common.Settings;
 using TrainingHelper.Common.Exercise;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace TrainingHelper.App.ViewModels;
 
@@ -164,7 +165,7 @@ internal partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(IsCountdownNotInProgress))]
     private async Task AddRound()
     {
-        Rounds.Add(new RoundViewModel(Interval, Break, true,_factories));
+        Rounds.Add(new RoundViewModel(Interval, Break, true, _factories));
     }
 
     [RelayCommand(CanExecute = nameof(CanRemoveRound))]
@@ -188,12 +189,18 @@ internal partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanStart))]
-    private async Task StartCountdown()
+    private async Task StartCountdown(CancellationToken ct)
     {
         await StopCountdown();
         IsCountdownInProgress = true;
 
-        await _model.StartCountdownAsync(Rounds);
+        var roundDefinitions = new List<RoundDefinition>();
+
+        foreach (var round in Rounds)
+        {
+            roundDefinitions.Add(await round.GetRoundDefinitionAsync(ct));
+        }
+        await _model.StartCountdownAsync(roundDefinitions);
         UpdateGuiStateAfterStopCountdown();
     }
 

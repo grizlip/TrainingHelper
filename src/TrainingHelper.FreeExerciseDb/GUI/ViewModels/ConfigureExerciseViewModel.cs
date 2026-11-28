@@ -7,15 +7,17 @@ using TrainingHelper.FreeExerciseDb.GUI.Models;
 
 namespace TrainingHelper.FreeExerciseDb.GUI.ViewModels;
 
+internal record ExerciseId(string Name, string Id);
+
 internal partial class ConfigureExerciseViewModel : ObservableObject
 {
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
 
     [ObservableProperty]
-    private ObservableCollection<ExerciseDetails> _exerciseDetails = new ObservableCollection<ExerciseDetails>();
+    private ObservableCollection<ExerciseId> _exerciseIds = new ObservableCollection<ExerciseId>();
 
     [ObservableProperty]
-    private ExerciseDetails? _selectedExercise = null;
+    private ExerciseId? _selectedExercise = null;
 
     [ObservableProperty]
     private ObservableCollection<Bitmap> _images = new ObservableCollection<Bitmap>();
@@ -27,16 +29,29 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
         _model = model;
     }
 
-    partial void OnSelectedExerciseChanged(ExerciseDetails? value)
+    partial void OnSelectedExerciseChanged(ExerciseId? value)
     {
-        foreach (var b in Images)
+        foreach (var bitmap in Images)
         {
-            b.Dispose();
+            bitmap.Dispose();
         }
+
         Images.Clear();
-        if (value?.ImagesPaths != null)
+
+        if (value != null)
         {
-            foreach (var path in value.ImagesPaths)
+            LoadImagesCommand.Execute(value);
+        }
+
+    }
+
+    [RelayCommand]
+    private async Task LoadImages(ExerciseId exerciseId)
+    {
+        var details = await _model.GetExerciseDetailsAsync(exerciseId.Id, CancellationToken.None);
+        if (details?.ImagesPaths != null)
+        {
+            foreach (var path in details.ImagesPaths)
             {
                 if (File.Exists(path))
                 {
@@ -51,7 +66,7 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
         }
         else
         {
-            _logger.Warn($"No images found for exercise {value}");
+            _logger.Warn($"No images found for exercise {exerciseId}");
         }
     }
 
@@ -62,7 +77,7 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
 
         foreach (var a in exerciseDetails)
         {
-            ExerciseDetails.Add(a);
+            ExerciseIds.Add(new(a.Name, a.Id));
         }
     }
 }

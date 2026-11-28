@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TrainingHelper.App.Models;
@@ -9,10 +11,8 @@ using TrainingHelper.Common.Exercise;
 
 namespace TrainingHelper.App.ViewModels;
 
-internal partial class RoundViewModel : ObservableObject, IRoundDefinition
+internal partial class RoundViewModel : ObservableObject
 {
-    public IEnumerable<string> RoundImagesPaths => _roundCustomConfig?.ExerciseImagesPaths ?? Array.Empty<string>();
-
     [ObservableProperty]
     private TimeSpan _interval;
 
@@ -46,6 +46,28 @@ internal partial class RoundViewModel : ObservableObject, IRoundDefinition
             new NoneRoundCustomConfigFactory()
         };
         RoundCustomConfigFactory = _factories.First(item => item.Id == string.Empty);
+    }
+
+    public async Task<RoundDefinition> GetRoundDefinitionAsync(CancellationToken ct)
+    {
+        List<string> images = [];
+
+        if (_roundCustomConfig != null)
+        {
+            await foreach (var path in _roundCustomConfig.GetImagesPaths(ct))
+            {
+                images.Add(path);
+            }
+        }
+
+        return new RoundDefinition()
+        {
+            Break = Break,
+            Interval = Interval,
+            Work = Work,
+            Repetitions = Repetitions,
+            RoundImagesPaths = images
+        };
     }
 
     partial void OnRoundCustomConfigFactoryChanging(IRoundCustomConfigFactory value)

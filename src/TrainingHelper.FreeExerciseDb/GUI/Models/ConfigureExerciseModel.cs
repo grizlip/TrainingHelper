@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using NLog;
@@ -11,7 +10,7 @@ namespace TrainingHelper.FreeExerciseDb.GUI.Models;
 internal class ConfigureExerciseModel
 {
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
-    private readonly Lazy<Task<ConcurrentDictionary<string, Exercise>>> _exercises;
+    private readonly Lazy<Task<Dictionary<string, Exercise>>> _exercises;
     private readonly string _jsonExerciseFile;
     private readonly string _imagesBasePath;
 
@@ -63,9 +62,9 @@ internal class ConfigureExerciseModel
             .ToList();
     }
 
-    private async Task<ConcurrentDictionary<string, Exercise>> LoadExercisesAsync()
+    private async Task<Dictionary<string, Exercise>> LoadExercisesAsync()
     {
-        var result = new ConcurrentDictionary<string, Exercise>();
+        var result = new Dictionary<string, Exercise>();
 
         await using var stream = File.OpenRead(_jsonExerciseFile);
 
@@ -81,7 +80,7 @@ internal class ConfigureExerciseModel
             {
                 if (exercise is not null && !string.IsNullOrEmpty(exercise.Id))
                 {
-                    result.TryAdd(exercise.Id, exercise);
+                    result.Add(exercise.Id, exercise);
                 }
             }
         }
