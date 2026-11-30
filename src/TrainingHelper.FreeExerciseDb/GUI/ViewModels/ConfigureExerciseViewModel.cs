@@ -46,38 +46,28 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task LoadImages(ExerciseId exerciseId)
+    private async Task LoadImages(ExerciseId exerciseId, CancellationToken ct)
     {
-        var details = await _model.GetExerciseDetailsAsync(exerciseId.Id, CancellationToken.None);
-        if (details?.ImagesPaths != null)
+        await foreach (var path in _model.GetExerciseImages(exerciseId.Id, ct))
         {
-            foreach (var path in details.ImagesPaths)
+            if (File.Exists(path))
             {
-                if (File.Exists(path))
-                {
-                    _logger.Trace($"Adding {path} image");
-                    Images.Add(new Bitmap(path));
-                }
-                else
-                {
-                    _logger.Warn($"File {path} does not exists");
-                }
+                _logger.Trace($"Adding {path} image");
+                Images.Add(new Bitmap(path));
             }
-        }
-        else
-        {
-            _logger.Warn($"No images found for exercise {exerciseId}");
+            else
+            {
+                _logger.Warn($"File {path} does not exists");
+            }
         }
     }
 
     [RelayCommand]
-    private async Task Loaded()
+    private async Task Loaded(CancellationToken ct)
     {
-        var exerciseDetails = await _model.GetAllExerciseDetailsAsync(CancellationToken.None);
-
-        foreach (var a in exerciseDetails)
+        await foreach(var exercise in _model.GetExercises(ct))
         {
-            ExerciseIds.Add(new(a.Name, a.Id));
+            ExerciseIds.Add(new(exercise.Name, exercise.ExerciseId));    
         }
     }
 }

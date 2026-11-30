@@ -31,17 +31,9 @@ internal class FreeExerciseDbCustomConfig : IRoundCustomConfig
         var selectedExercise = _configureExerciseViewModel.SelectedExercise;
         if (selectedExercise != null)
         {
-            var details = await _model.GetExerciseDetailsAsync(selectedExercise.Id, ct);
-            if (details != null)
+            await foreach(var path in _model.GetExerciseImages(selectedExercise.Id, ct))
             {
-                foreach (var path in details.ImagesPaths)
-                {
-                    if (ct.IsCancellationRequested)
-                    {
-                        break;
-                    }
-                    yield return path;
-                }
+                yield return path;
             }
         }
     }

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using NLog;
@@ -10,7 +11,6 @@ namespace TrainingHelper.FreeExerciseDb.GUI.Models;
 internal class LocalConfigureExerciseModel
 {
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
-    private readonly Lazy<Task<Dictionary<string, Exercise>>> _exercises;
     private readonly string _jsonExerciseFile;
     private readonly string _imagesBasePath;
 
@@ -23,49 +23,10 @@ internal class LocalConfigureExerciseModel
         {
             throw new ArgumentException(nameof(_jsonExerciseFile));
         }
-
-        _exercises = new(LoadExercisesAsync, true);
     }
 
-    public async Task<ExerciseDetails?> GetExerciseDetailsAsync(string exerciseId, CancellationToken ct)
+    public async IAsyncEnumerable<string> GetExerciseImages(string exerciseId, [EnumeratorCancellation] CancellationToken ct)
     {
-        ExerciseDetails? result = null;
-        try
-        {
-            var exercises = await _exercises.Value;
-            ct.ThrowIfCancellationRequested();
-
-            if (exercises.TryGetValue(exerciseId, out var exercise))
-            {
-                List<string> imagesPaths = GetFullPathsOfImages(exercise);
-                result = new ExerciseDetails() { Name = exercise.Name, Id = exercise.Id, ImagesPaths = imagesPaths };
-            }
-            else
-            {
-                _logger.Warn($"No exercise {exerciseId} in json file");
-            }
-        }
-        catch (InvalidOperationException ioe)
-        {
-            _logger.Error($"More than one exercise with name {exerciseId}", ioe);
-        }
-        return result;
-    }
-
-    public async Task<IEnumerable<ExerciseDetails>> GetAllExerciseDetailsAsync(CancellationToken ct)
-    {
-        var exercises = await _exercises.Value;
-        ct.ThrowIfCancellationRequested();
-
-        return exercises.Values
-            .Select(e => new ExerciseDetails() { Name = e.Name, Id = e.Id, ImagesPaths = GetFullPathsOfImages(e) })
-            .ToList();
-    }
-
-    private async Task<Dictionary<string, Exercise>> LoadExercisesAsync()
-    {
-        var result = new Dictionary<string, Exercise>();
-
         await using var stream = File.OpenRead(_jsonExerciseFile);
 
         var options = new JsonSerializerOptions
@@ -74,22 +35,37 @@ internal class LocalConfigureExerciseModel
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
         };
 
-        try
+        await foreach (var exercise in JsonSerializer.DeserializeAsyncEnumerable<Exercise>(stream, options, ct))
         {
-            await foreach (var exercise in JsonSerializer.DeserializeAsyncEnumerable<Exercise>(stream, options, CancellationToken.None))
+            if (exercise?.Id == exerciseId)
             {
-                if (exercise is not null && !string.IsNullOrEmpty(exercise.Id))
+                List<string> imagesPaths = GetFullPathsOfImages(exercise);
+                foreach (var image in imagesPaths)
                 {
-                    result.Add(exercise.Id, exercise);
+                    yield return image;
                 }
+                yield break;
             }
         }
-        catch (JsonException je)
-        {
-            _logger.Warn("Error deserializing exercises from JSON file", je);
-        }
+    }
 
-        return result;
+    public async IAsyncEnumerable<(string Name, string ExerciseId)> GetExercises([EnumeratorCancellation] CancellationToken ct)
+    {
+        await using var stream = File.OpenRead(_jsonExerciseFile);
+
+        var options = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+        };
+
+        await foreach (var exercise in JsonSerializer.DeserializeAsyncEnumerable<Exercise>(stream, options, ct))
+        {
+            if (exercise is not null && !string.IsNullOrEmpty(exercise.Id))
+            {
+                yield return (exercise.Name, exercise.Id);
+            }
+        }
     }
 
     private List<string> GetFullPathsOfImages(Exercise exercise)
