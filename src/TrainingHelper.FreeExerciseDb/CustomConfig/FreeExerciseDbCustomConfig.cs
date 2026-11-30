@@ -13,9 +13,9 @@ internal class FreeExerciseDbCustomConfig : IRoundCustomConfig
 
     private readonly ConfigureExerciseViewModel _configureExerciseViewModel;
 
-    private readonly ConfigureExerciseModel _model;
+    private readonly LocalConfigureExerciseModel _model;
 
-    public FreeExerciseDbCustomConfig(ConfigureExerciseModel model)
+    public FreeExerciseDbCustomConfig(LocalConfigureExerciseModel model)
     {
         _model = model;
         _configureExerciseViewModel = new ConfigureExerciseViewModel(_model);

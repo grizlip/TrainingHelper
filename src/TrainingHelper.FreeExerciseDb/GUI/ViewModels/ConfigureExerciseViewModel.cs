@@ -22,9 +22,9 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<Bitmap> _images = new ObservableCollection<Bitmap>();
 
-    private readonly ConfigureExerciseModel _model;
+    private readonly LocalConfigureExerciseModel _model;
 
-    public ConfigureExerciseViewModel(ConfigureExerciseModel model)
+    public ConfigureExerciseViewModel(LocalConfigureExerciseModel model)
     {
         _model = model;
     }

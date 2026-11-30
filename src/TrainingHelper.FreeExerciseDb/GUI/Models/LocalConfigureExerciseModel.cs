@@ -7,14 +7,14 @@ using TrainingHelper.FreeExerciseDb.Settings;
 
 namespace TrainingHelper.FreeExerciseDb.GUI.Models;
 
-internal class ConfigureExerciseModel
+internal class LocalConfigureExerciseModel
 {
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
     private readonly Lazy<Task<Dictionary<string, Exercise>>> _exercises;
     private readonly string _jsonExerciseFile;
     private readonly string _imagesBasePath;
 
-    public ConfigureExerciseModel(ISettingsService<FreeExerciseDbConfig> settingsService)
+    public LocalConfigureExerciseModel(ISettingsService<FreeExerciseDbConfig> settingsService)
     {
         _jsonExerciseFile = settingsService.Load().FreeExerciseDbExerciseJson;
         _imagesBasePath = settingsService.Load().ImagesPathBase;

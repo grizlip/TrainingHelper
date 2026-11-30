@@ -9,7 +9,7 @@ namespace TrainingHelper.FreeExerciseDb.CustomConfig;
 
 internal class FreeExerciseDbCustomConfigFactory : IRoundCustomConfigFactory
 {
-    private readonly ConfigureExerciseModel _model;
+    private readonly LocalConfigureExerciseModel _model;
     private static readonly string _pluginId = "LocalFreeExerciseDbCustomConfigFactory";
     
     public string Id => _pluginId;
@@ -19,12 +19,12 @@ internal class FreeExerciseDbCustomConfigFactory : IRoundCustomConfigFactory
     {
         var assemblyDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         ISettingsService<FreeExerciseDbConfig> settingsService = new JsonSettingsService<FreeExerciseDbConfig>(assemblyDir);
-        _model = new ConfigureExerciseModel(settingsService);   
+        _model = new LocalConfigureExerciseModel(settingsService);   
     }
 
     public FreeExerciseDbCustomConfigFactory(ISettingsService<FreeExerciseDbConfig> settingsService)
     {
-        _model = new ConfigureExerciseModel(settingsService);
+        _model = new LocalConfigureExerciseModel(settingsService);
     }
 
     public bool Activate() => true;
