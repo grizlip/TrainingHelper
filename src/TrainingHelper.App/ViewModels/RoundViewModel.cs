@@ -29,32 +29,30 @@ internal partial class RoundViewModel : ObservableObject
     private Control? _customConfigControl;
 
     [ObservableProperty]
-    private ObservableCollection<IRoundCustomConfigFactory> _factories = [];
+    private ObservableCollection<IRoundCustomConfig> _customRoundsConfigs = [];
 
     [ObservableProperty]
-    private IRoundCustomConfigFactory _roundCustomConfigFactory;
+    private IRoundCustomConfig _roundCustomConfig;
 
-    private IRoundCustomConfig? _roundCustomConfig;
-
-    public RoundViewModel(TimeSpan interval, TimeSpan breakTime, bool work, IEnumerable<IRoundCustomConfigFactory> factories)
+    public RoundViewModel(TimeSpan interval, TimeSpan breakTime, bool work, IEnumerable<IRoundCustomConfig> customRoundConfigs)
     {
         _interval = interval;
         _break = breakTime;
         _work = work;
-        _factories = new ObservableCollection<IRoundCustomConfigFactory>(factories)
+        CustomRoundsConfigs = new ObservableCollection<IRoundCustomConfig>(customRoundConfigs)
         {
             new NoneRoundCustomConfigFactory()
         };
-        RoundCustomConfigFactory = _factories.First(item => item.Id == string.Empty);
+        RoundCustomConfig = CustomRoundsConfigs.First(item => item.Id == string.Empty);
     }
 
     public async Task<RoundDefinition> GetRoundDefinitionAsync(CancellationToken ct)
     {
         List<string> images = [];
 
-        if (_roundCustomConfig != null)
+        if (RoundCustomConfig != null)
         {
-            await foreach (var path in _roundCustomConfig.GetImagesPaths(ct))
+            await foreach (var path in RoundCustomConfig.GetImagesPaths(ct))
             {
                 images.Add(path);
             }
@@ -70,9 +68,8 @@ internal partial class RoundViewModel : ObservableObject
         };
     }
 
-    partial void OnRoundCustomConfigFactoryChanging(IRoundCustomConfigFactory value)
+    partial void OnRoundCustomConfigChanging(IRoundCustomConfig value)
     {
-        _roundCustomConfig = value.Create();
-        CustomConfigControl = _roundCustomConfig?.ConfigurationControl;
+        CustomConfigControl = value.ConfigurationControl;
     }
 }

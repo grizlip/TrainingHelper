@@ -71,14 +71,14 @@ internal partial class MainWindowViewModel : ObservableObject
 
     private readonly MainModel _model;
     private readonly AppSettings _settings;
-    private readonly IEnumerable<IRoundCustomConfigFactory> _factories;
+    private readonly IEnumerable<IRoundCustomConfig> _roundCustomConfig;
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
 
-    public MainWindowViewModel(MainModel model, ISettingsService<AppSettings> settingsService, IEnumerable<IRoundCustomConfigFactory> roundCustomConfigFactory)
+    public MainWindowViewModel(MainModel model, ISettingsService<AppSettings> settingsService, IEnumerable<IRoundCustomConfig> roundCustomConfig)
     {
         _settings = settingsService.Load();
         _model = model;
-        _factories = roundCustomConfigFactory;
+        _roundCustomConfig = roundCustomConfig;
         _model.CountdownStateChanged += OnCountdownStateChanged;
         Interval = _settings.WorkTime;
         Break = _settings.BreakTime;
@@ -165,7 +165,7 @@ internal partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(IsCountdownNotInProgress))]
     private async Task AddRound()
     {
-        Rounds.Add(new RoundViewModel(Interval, Break, true, _factories));
+        Rounds.Add(new RoundViewModel(Interval, Break, true, _roundCustomConfig));
     }
 
     [RelayCommand(CanExecute = nameof(CanRemoveRound))]

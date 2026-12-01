@@ -39,16 +39,16 @@ public partial class App : Application
         var collection = new ServiceCollection();
         PluginLoader loader = new PluginLoader(_jsonSettingsService.Load().PluginsPath);
 
-        foreach (var factory in loader.LoadPlugins<IRoundCustomConfigFactory>())
+        foreach (var customRoundConfig in loader.LoadPlugins<IRoundCustomConfig>())
         {
-            if (factory.Activate())
+            if (customRoundConfig.Activate())
             {
-                collection.AddSingleton(factory);
-                plugins.Add(factory);
+                collection.AddSingleton(customRoundConfig);
+                plugins.Add(customRoundConfig);
             }
             else
             {
-                _logger.Warn($"Failed to activate plugin: {factory.GetType().Name}");
+                _logger.Warn($"Failed to activate plugin: {customRoundConfig.GetType().Name}");
             }
         }
 
