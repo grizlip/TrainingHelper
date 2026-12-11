@@ -1,6 +1,6 @@
-namespace TrainingHelper.FreeExerciseDb.JSON;
-
 using System.Text.Json.Serialization;
+
+namespace TrainingHelper.FreeExerciseDb.JSON;
 
 public sealed class Exercise
 {
