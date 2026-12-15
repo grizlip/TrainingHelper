@@ -43,6 +43,7 @@ public partial class App : Application
         {
             if (customRoundConfig.Activate())
             {
+                _logger.Trace($"Loaded [{customRoundConfig.Id} - {customRoundConfig.Description}] plugin");
                 collection.AddSingleton(customRoundConfig);
                 plugins.Add(customRoundConfig);
             }
