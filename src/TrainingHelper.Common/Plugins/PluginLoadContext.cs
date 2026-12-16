@@ -1,62 +1,55 @@
 using System.Reflection;
 using System.Runtime.Loader;
-using NLog;
 
 namespace TrainingHelper.Common.Plugins;
 
 internal class PluginLoadContext : AssemblyLoadContext
 {
-    private AssemblyDependencyResolver _resolver;
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
-    private static readonly HashSet<string> SharedAssemblies =
-    [
-        "Avalonia",
-        "Avalonia.Desktop",
-        "Avalonia.Controls.DataGrid",
-        "Avalonia.Themes.Fluent",
-        "Avalonia.Fonts.Inter",
-        "CommunityToolkit.Mvvm",
-        "Xaml.Behaviors.Avalonia",
-        "Microsoft.Extensions.Configuration",
-        "Microsoft.Extensions.Configuration.Json",
-        "Microsoft.Extensions.DependencyInjection",
-        "NLog",
-        "TrainingHelper.Common"
-    ];
+    private readonly AssemblyDependencyResolver _resolver;
+    private readonly ISharedAssemblyPolicy _sharedPolicy;
 
-    public PluginLoadContext(string pluginPath)
+    public PluginLoadContext(string pluginPath, ISharedAssemblyPolicy sharedPolicy)
+        : base(name: Path.GetFileNameWithoutExtension(pluginPath), isCollectible: false)
     {
         _resolver = new AssemblyDependencyResolver(pluginPath);
+        _sharedPolicy = sharedPolicy;
     }
 
     protected override Assembly? Load(AssemblyName assemblyName)
     {
-        if (assemblyName.Name is not null &&
-        SharedAssemblies.Contains(assemblyName.Name))
+        var name = assemblyName.Name;
+
+        if (string.IsNullOrWhiteSpace(name))
         {
-            return Default.LoadFromAssemblyName(assemblyName);
+            return null;
         }
 
-        string? assemblyPath = _resolver.ResolveAssemblyToPath(assemblyName);
+        //Resolve explicitly shared assemblies from the host.
+        if (_sharedPolicy.IsShared(name))
+        {
+            return _sharedPolicy.Resolve(assemblyName);
+        }
+
+        //Resolve plugin-private dependencies.
+        var assemblyPath = _resolver.ResolveAssemblyToPath(assemblyName);
+
         if (assemblyPath != null)
         {
             return LoadFromAssemblyPath(assemblyPath);
         }
 
-        _logger.Warn($"Assembly {assemblyName} not found in plugin path.");
-
+        //Let the runtime perform normal fallback resolution.
         return null;
     }
 
     protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)
     {
-        string? libraryPath = _resolver.ResolveUnmanagedDllToPath(unmanagedDllName);
+        var libraryPath = _resolver.ResolveUnmanagedDllToPath(unmanagedDllName);
+
         if (libraryPath != null)
         {
             return LoadUnmanagedDllFromPath(libraryPath);
         }
-
-        _logger.Warn($"Unmanaged DLL {unmanagedDllName} not found in plugin path.");
 
         return IntPtr.Zero;
     }

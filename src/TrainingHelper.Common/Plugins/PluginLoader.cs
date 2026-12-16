@@ -1,4 +1,5 @@
 using NLog;
+using System.Reflection;
 using TrainingHelper.Common.Settings.JSON;
 
 namespace TrainingHelper.Common.Plugins;
@@ -6,9 +7,10 @@ namespace TrainingHelper.Common.Plugins;
 public class PluginLoader : IPluginLoader
 {
     private readonly Dictionary<string, JsonSettingsService<PluginManifest>> _availableManifests = new Dictionary<string, JsonSettingsService<PluginManifest>>();
+    private readonly ISharedAssemblyPolicy _sharedAssemblyPolicy;
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
-    
-    public PluginLoader(string pluginsDirectory)
+
+    public PluginLoader(string pluginsDirectory, ISharedAssemblyPolicy? sharedAssemblyPolicy = null)
     {
         if (string.IsNullOrEmpty(pluginsDirectory))
         {
@@ -19,7 +21,8 @@ public class PluginLoader : IPluginLoader
         {
             throw new DirectoryNotFoundException($"The specified plugins directory does not exist: {pluginsDirectory}");
         }
-    
+        _sharedAssemblyPolicy = sharedAssemblyPolicy ?? new DefaultSharedAssemblyPolicy();
+
         foreach (var pluginDir in Directory.EnumerateDirectories(pluginsDirectory))
         {
             if (string.IsNullOrEmpty(pluginDir))
@@ -56,7 +59,7 @@ public class PluginLoader : IPluginLoader
         {
             foreach (var plugin in LoadPlugins<T>(pluginPath))
             {
-                if(ids.Contains(plugin.Id))
+                if (ids.Contains(plugin.Id))
                 {
                     _logger.Warn($"Duplicate plugin ID detected: {plugin.Id}. Skipping this plugin.");
                     continue;
@@ -69,8 +72,9 @@ public class PluginLoader : IPluginLoader
 
     private IEnumerable<T> LoadPlugins<T>(string pluginPath) where T : IPlugin
     {
-        var pluginLoadContext = new PluginLoadContext(pluginPath);
-        var assembly = pluginLoadContext.LoadFromAssemblyName(new System.Reflection.AssemblyName(Path.GetFileNameWithoutExtension(pluginPath)));
+        var pluginLoadContext = new PluginLoadContext(pluginPath, _sharedAssemblyPolicy);
+        var assembly = pluginLoadContext.LoadFromAssemblyName(new AssemblyName(Path.GetFileNameWithoutExtension(pluginPath)));
+        
         foreach (var type in assembly.GetTypes())
         {
             if (typeof(T).IsAssignableFrom(type) && !type.IsInterface && !type.IsAbstract)
