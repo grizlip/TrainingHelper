@@ -21,6 +21,7 @@
     <PackageReference Include="Avalonia" />
     <PackageReference Include="CommunityToolkit.Mvvm"  />
     <PackageReference Include="Xaml.Behaviors.Avalonia" />
+    <PackageReference Include="System.Runtime.Caching" />
   </ItemGroup>
 
 </Project>

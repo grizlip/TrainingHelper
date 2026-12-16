@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.Loader;
+using NLog;
 
 namespace TrainingHelper.Common.Plugins;
 
@@ -7,7 +8,8 @@ internal class PluginLoadContext : AssemblyLoadContext
 {
     private readonly AssemblyDependencyResolver _resolver;
     private readonly ISharedAssemblyPolicy _sharedPolicy;
-
+    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    
     public PluginLoadContext(string pluginPath, ISharedAssemblyPolicy sharedPolicy)
         : base(name: Path.GetFileNameWithoutExtension(pluginPath), isCollectible: false)
     {
@@ -50,6 +52,8 @@ internal class PluginLoadContext : AssemblyLoadContext
         {
             return LoadUnmanagedDllFromPath(libraryPath);
         }
+
+        _logger.Warn($"Unmanaged DLL {unmanagedDllName} not found in plugin path.");
 
         return IntPtr.Zero;
     }

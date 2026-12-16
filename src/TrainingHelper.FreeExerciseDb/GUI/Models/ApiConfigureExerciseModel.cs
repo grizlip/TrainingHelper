@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Runtime.Caching;
 using NLog;
 using TrainingHelper.FreeExerciseDb.JSON;
 
@@ -17,7 +18,7 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip
     };
 
-    private static readonly ILogger logger = LogManager.GetCurrentClassLogger();
+    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
 
     public ApiConfigureExerciseModel(HttpClient httpClient, string apiUrl)
     {
@@ -36,6 +37,20 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
             var exercise = await JsonSerializer.DeserializeAsync<Exercise>(response.Content.ReadAsStream(), jsonSerializerOptions, ct);
             if (exercise is not null)
             {
+                ObjectCache cache = MemoryCache.Default;
+                var images = cache[exercise.Id] as IEnumerable<string>;
+                if (images != null)
+                {
+                    _logger.Trace("Returning cached images for exercise {ExerciseId}", exercise.Id);
+                    foreach (var image in images)
+                    {
+                        yield return image;
+                    }
+                    yield break;
+                }
+
+                List<string> downloadedImages = [];
+
                 foreach (var image in exercise.Images)
                 {
                     string tmpFile = Path.GetTempFileName();
@@ -54,32 +69,43 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
                     }
                     catch (Exception ex)
                     {
-                        logger.Warn(ex, $"Failed to download image {image}");
+                        _logger.Warn(ex, $"Failed to download image {image}");
                         File.Delete(tmpFile);
                     }
 
                     if (isDownloaded)
                     {
+                        downloadedImages.Add(tmpFile);
                         yield return tmpFile;
                     }
+                }
+                if (downloadedImages.Count > 0)
+                {
+                    var policy = new CacheItemPolicy
+                    {
+                        AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(20)
+                    };
+                    policy.ChangeMonitors.Add(new HostFileChangeMonitor(downloadedImages));
+                    
+                    cache.Set(exercise.Id, downloadedImages, policy);
                 }
             }
             else
             {
-                logger.Warn($"Response is not {nameof(Exercise)}");
+                _logger.Warn($"Response is not {nameof(Exercise)}");
             }
         }
         else
         {
-            logger.Warn($"Response is not OK. StatusCode: {response.StatusCode}");
+            _logger.Warn($"Response is not OK. StatusCode: {response.StatusCode}");
         }
     }
 
     public async IAsyncEnumerable<(string Name, string ExerciseId)> GetExercises([EnumeratorCancellation] CancellationToken ct)
     {
         int currentPageId = 0;
-        
-        while(true)
+
+        while (true)
         {
             currentPageId++;
             var query = new Uri(_baseUri, $"api/exercises?page={currentPageId}");
@@ -105,13 +131,13 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
                 }
                 else
                 {
-                    logger.Warn($"Response is not {nameof(SinglePage)}");
+                    _logger.Warn($"Response is not {nameof(SinglePage)}");
                     break;
                 }
             }
             else
             {
-                logger.Warn($"Response is not OK. StatusCode: {response.StatusCode}");
+                _logger.Warn($"Response is not OK. StatusCode: {response.StatusCode}");
                 break;
             }
         }
