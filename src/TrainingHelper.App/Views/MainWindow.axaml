@@ -57,7 +57,14 @@
                             </Style>
                         </StackPanel.Styles>
                         <Label>Current round: </Label>
-                        <Label Content="{Binding CurrentRound}" />
+                        <Label>
+                            <Label.Content>
+                                <MultiBinding StringFormat="{}{0}/{1}">
+                                    <Binding Path="CurrentRound"/>
+                                    <Binding Path="TotalRounds"/>
+                                </MultiBinding>
+                            </Label.Content>
+                        </Label>
                         <Label>
                             <Interaction.Behaviors>
                                 <DataTrigger Binding="{Binding Work}" Value="True">

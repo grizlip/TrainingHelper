@@ -11,6 +11,8 @@ using TrainingHelper.Common.Settings;
 using TrainingHelper.Common.Exercise;
 using System.Collections.Generic;
 using System.Threading;
+using System.Linq;
+using System.ComponentModel;
 
 namespace TrainingHelper.App.ViewModels;
 
@@ -38,6 +40,9 @@ internal partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(AddRoundCommand))]
     [NotifyCanExecuteChangedFor(nameof(RemoveRoundCommand))]
     private bool _isCountdownInProgress = false;
+
+    [ObservableProperty]
+    private int _totalRounds = 1;
 
     [ObservableProperty]
     private int _currentRound = 1;
@@ -94,6 +99,7 @@ internal partial class MainWindowViewModel : ObservableObject
         {
             RemoveRoundCommand.NotifyCanExecuteChanged();
             StartCountdownCommand.NotifyCanExecuteChanged();
+            TotalRounds = Rounds.Sum(r => r.Repetitions);
             switch (e.Action)
             {
                 case System.Collections.Specialized.NotifyCollectionChangedAction.Add:
@@ -101,18 +107,28 @@ internal partial class MainWindowViewModel : ObservableObject
                     {
                         Rounds[0].PropertyChanged += FirstRound_PropertyChanged;
                     }
+                    foreach (var r in Rounds)
+                    {
+                        r.PropertyChanged += RoundPropertyChanged;
+                    }
                     break;
                 case System.Collections.Specialized.NotifyCollectionChangedAction.Remove:
-                    if (Rounds.Count == 0)
+                    if (e.OldItems?.Count > 0)
                     {
-                        if (e.OldItems?.Count > 0)
+                        if (Rounds.Count == 0)
                         {
                             foreach (RoundViewModel oldItem in e.OldItems)
                             {
                                 oldItem.PropertyChanged -= FirstRound_PropertyChanged;
                             }
                         }
+
+                        foreach (RoundViewModel r in e.OldItems)
+                        {
+                            r.PropertyChanged -= RoundPropertyChanged;
+                        }
                     }
+
                     break;
                 case System.Collections.Specialized.NotifyCollectionChangedAction.Move:
 
@@ -221,7 +237,7 @@ internal partial class MainWindowViewModel : ObservableObject
         Photo = null;
     }
 
-    private void FirstRound_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void FirstRound_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(RoundViewModel.Interval))
         {
@@ -230,6 +246,14 @@ internal partial class MainWindowViewModel : ObservableObject
         else if (e.PropertyName == nameof(RoundViewModel.Break))
         {
             Break = Rounds[0].Break;
+        }
+    }
+
+    private void RoundPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(RoundViewModel.Repetitions))
+        {
+            TotalRounds = Rounds.Sum(r => r.Repetitions);
         }
     }
 }
