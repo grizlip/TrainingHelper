@@ -28,14 +28,12 @@
                         <DataTriggerBehavior
                             Binding="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Work}"
                             ComparisonCondition="Equal" Value="false">
-                            <ChangePropertyAction PropertyName="Data"
-                                                  Value="{StaticResource Geometry_Break}" />
+                            <ChangePropertyAction PropertyName="Data" Value="{StaticResource Geometry_Break}" />
                         </DataTriggerBehavior>
                         <DataTriggerBehavior
                             Binding="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Work}"
                             ComparisonCondition="Equal" Value="true">
-                            <ChangePropertyAction PropertyName="Data"
-                                                  Value="{StaticResource Geometry_Work}" />
+                            <ChangePropertyAction PropertyName="Data" Value="{StaticResource Geometry_Work}" />
                         </DataTriggerBehavior>
                     </Interaction.Behaviors>
                 </Path>
@@ -56,7 +54,7 @@
                                 <Setter Property="VerticalAlignment" Value="Center" />
                             </Style>
                         </StackPanel.Styles>
-                        <Label>Current round: </Label>
+                        <Label>Round: </Label>
                         <Label>
                             <Label.Content>
                                 <MultiBinding StringFormat="{}{0}/{1}">
@@ -76,8 +74,18 @@
                             </Interaction.Behaviors>
                         </Label>
                         <Separator Height="NaN" Width="1" />
-                        <Label>Time: </Label>
-                        <Label>
+                        <Label>Round time: </Label>
+                        <Label Width="150">
+                            <Label.Content>
+                                <MultiBinding Converter="{StaticResource SecondsToTimeConverter}">
+                                    <Binding Path="RoundSecondsPassed" />
+                                    <Binding Path="RoundTotalSeconds" />
+                                </MultiBinding>
+                            </Label.Content>
+                        </Label>
+                        <Separator Height="NaN" Width="1" />
+                        <Label>Total time: </Label>
+                        <Label Width="150">
                             <Label.Content>
                                 <MultiBinding Converter="{StaticResource SecondsToTimeConverter}">
                                     <Binding Path="SecondsPassed" />
@@ -90,20 +98,16 @@
                 <ProgressBar Grid.Row="1" Margin="5"
                              VerticalAlignment="Stretch"
                              Orientation="Vertical"
-                             Minimum="0" Maximum="{Binding TotalSeconds}"
-                             Value="{Binding SecondsPassed}">
+                             Minimum="0" Maximum="{Binding RoundTotalSeconds}"
+                             Value="{Binding RoundSecondsPassed}">
                 </ProgressBar>
                 <ContentControl Grid.Row="1" VerticalAlignment="Stretch" Margin="15">
                     <Interaction.Behaviors>
-                        <DataTriggerBehavior Binding="{Binding ShowImages}" ComparisonCondition="Equal"
-                                             Value="false">
-                            <ChangePropertyAction PropertyName="ContentTemplate"
-                                                  Value="{StaticResource path}" />
+                        <DataTriggerBehavior Binding="{Binding ShowImages}" ComparisonCondition="Equal" Value="false">
+                            <ChangePropertyAction PropertyName="ContentTemplate" Value="{StaticResource path}" />
                         </DataTriggerBehavior>
-                        <DataTriggerBehavior Binding="{Binding ShowImages}" ComparisonCondition="Equal"
-                                             Value="true">
-                            <ChangePropertyAction PropertyName="ContentTemplate"
-                                                  Value="{StaticResource image}" />
+                        <DataTriggerBehavior Binding="{Binding ShowImages}" ComparisonCondition="Equal" Value="true">
+                            <ChangePropertyAction PropertyName="ContentTemplate" Value="{StaticResource image}" />
                         </DataTriggerBehavior>
                     </Interaction.Behaviors>
                 </ContentControl>

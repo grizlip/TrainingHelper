@@ -19,16 +19,16 @@ namespace TrainingHelper.App.ViewModels;
 internal partial class MainWindowViewModel : ObservableObject
 {
     [ObservableProperty]
-    private TimeSpan _interval = TimeSpan.FromSeconds(5);
-
-    [ObservableProperty]
-    private TimeSpan _break = TimeSpan.FromSeconds(3);
-
-    [ObservableProperty]
     private int _secondsPassed = 0;
 
     [ObservableProperty]
     private int _totalSeconds = 0;
+
+    [ObservableProperty]
+    private int _roundSecondsPassed = 0;
+
+    [ObservableProperty]
+    private int _roundTotalSeconds = 0;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RemoveRoundCommand))]
@@ -42,10 +42,10 @@ internal partial class MainWindowViewModel : ObservableObject
     private bool _isCountdownInProgress = false;
 
     [ObservableProperty]
-    private int _totalRounds = 1;
+    private int _totalRounds = 0;
 
     [ObservableProperty]
-    private int _currentRound = 1;
+    private int _currentRound = 0;
 
     [ObservableProperty]
     private bool _work = true;
@@ -85,8 +85,8 @@ internal partial class MainWindowViewModel : ObservableObject
         _model = model;
         _roundCustomConfig = roundCustomConfig;
         _model.CountdownStateChanged += OnCountdownStateChanged;
-        Interval = _settings.WorkTime;
-        Break = _settings.BreakTime;
+        RoundTotalSeconds = 0;
+        RoundSecondsPassed = 0;
 
         AudioDevices = new ObservableCollection<string>(_model.AudioDevices);
         HasAudioDevices = AudioDevices.Count > 0;
@@ -106,6 +106,7 @@ internal partial class MainWindowViewModel : ObservableObject
                     if (Rounds.Count == 1)
                     {
                         Rounds[0].PropertyChanged += FirstRound_PropertyChanged;
+                        UpdateCurrentRound(Rounds[0].Interval, 1);
                     }
                     foreach (var r in Rounds)
                     {
@@ -121,6 +122,8 @@ internal partial class MainWindowViewModel : ObservableObject
                             {
                                 oldItem.PropertyChanged -= FirstRound_PropertyChanged;
                             }
+
+                            UpdateCurrentRound(TimeSpan.Zero, 0);
                         }
 
                         foreach (RoundViewModel r in e.OldItems)
@@ -137,8 +140,11 @@ internal partial class MainWindowViewModel : ObservableObject
                         item.PropertyChanged -= FirstRound_PropertyChanged;
                     }
                     Rounds[0].PropertyChanged += FirstRound_PropertyChanged;
+                    UpdateCurrentRound(Rounds[0].Interval, 1);
                     break;
             }
+
+            UpdateTotalSeconds();
         };
     }
 
@@ -152,11 +158,6 @@ internal partial class MainWindowViewModel : ObservableObject
         {
             _logger.Warn($"Wrong value of requested audio device: {value}");
         }
-    }
-
-    partial void OnIntervalChanged(TimeSpan value)
-    {
-        TotalSeconds = (int)value.TotalSeconds;
     }
 
     private void OnCountdownStateChanged(object? sender, (int SecondsPassed, int TotalSeconds, int CurrentRound, bool Work, string ImagePath) e)
@@ -173,15 +174,16 @@ internal partial class MainWindowViewModel : ObservableObject
         {
             ShowImages = false;
         }
-        TotalSeconds = e.TotalSeconds;
-        SecondsPassed = e.SecondsPassed;
+        RoundTotalSeconds = e.TotalSeconds;
+        RoundSecondsPassed = e.SecondsPassed;
         CurrentRound = e.CurrentRound;
+        SecondsPassed++;
     }
 
     [RelayCommand(CanExecute = nameof(IsCountdownNotInProgress))]
     private async Task AddRound()
     {
-        Rounds.Add(new RoundViewModel(Interval, Break, true, _roundCustomConfig));
+        Rounds.Add(new RoundViewModel(_settings.WorkTime, _settings.BreakTime, true, _roundCustomConfig));
     }
 
     [RelayCommand(CanExecute = nameof(CanRemoveRound))]
@@ -228,10 +230,20 @@ internal partial class MainWindowViewModel : ObservableObject
 
     private void UpdateGuiStateAfterStopCountdown()
     {
+        if (Rounds.Count > 0)
+        {
+            RoundTotalSeconds = (int)Rounds[0].Interval.TotalSeconds;
+            CurrentRound = 1;
+        }
+        else
+        {
+            RoundTotalSeconds = 0;
+            CurrentRound = 0;
+        }
+        RoundSecondsPassed = 0;
         SecondsPassed = 0;
-        TotalSeconds = (int)Interval.TotalSeconds;
+        UpdateTotalSeconds();
         IsCountdownInProgress = false;
-        CurrentRound = 1;
         Work = true;
         Photo?.Dispose();
         Photo = null;
@@ -239,21 +251,31 @@ internal partial class MainWindowViewModel : ObservableObject
 
     private void FirstRound_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(RoundViewModel.Interval))
+        if (e.PropertyName == nameof(RoundViewModel.Interval) || e.PropertyName == nameof(RoundViewModel.Break))
         {
-            Interval = Rounds[0].Interval;
-        }
-        else if (e.PropertyName == nameof(RoundViewModel.Break))
-        {
-            Break = Rounds[0].Break;
+            UpdateCurrentRound(Rounds[0].Interval, 1);
         }
     }
 
     private void RoundPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(RoundViewModel.Repetitions))
+        if (e.PropertyName == nameof(RoundViewModel.Interval) ||
+            e.PropertyName == nameof(RoundViewModel.Break) ||
+            e.PropertyName == nameof(RoundViewModel.Repetitions))
         {
             TotalRounds = Rounds.Sum(r => r.Repetitions);
+            UpdateTotalSeconds();
         }
+    }
+
+    private void UpdateCurrentRound(TimeSpan interval, int currentRound)
+    {
+        RoundTotalSeconds = (int)interval.TotalSeconds;
+        CurrentRound = currentRound;
+    }
+
+    private void UpdateTotalSeconds()
+    {
+        TotalSeconds = Rounds.Sum(round => ((int)round.Interval.TotalSeconds + (int)round.Break.TotalSeconds) * round.Repetitions);
     }
 }
