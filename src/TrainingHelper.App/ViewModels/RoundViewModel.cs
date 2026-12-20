@@ -58,14 +58,7 @@ internal partial class RoundViewModel : ObservableObject
             }
         }
 
-        return new RoundDefinition()
-        {
-            Break = Break,
-            Interval = Interval,
-            Work = Work,
-            Repetitions = Repetitions,
-            RoundImagesPaths = images
-        };
+        return new RoundDefinition(Interval, Break, Work, Repetitions, images);
     }
 
     partial void OnRoundCustomConfigChanging(IRoundCustomConfig value)

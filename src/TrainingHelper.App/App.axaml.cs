@@ -56,6 +56,7 @@ public partial class App : Application
         collection.AddSingleton<ISettingsService<AppSettings>>(_jsonSettingsService);
         collection.AddSdlSound();
         collection.AddSingleton<MainModel>();
+        collection.AddSingleton<PlanViewModel>();
         collection.AddSingleton<MainWindowViewModel>();
         var services = collection.BuildServiceProvider();
 

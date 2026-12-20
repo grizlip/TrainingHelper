@@ -1,9 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:TrainingHelper.App.ViewModels"
-        xmlns:views="using:TrainingHelper.App.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:TrainingHelper.App.Views"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="TrainingHelper.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -116,10 +116,10 @@
         <TabItem Header="Plan">
             <Grid RowDefinitions="Auto,*" IsEnabled="{Binding !IsCountdownInProgress}">
                 <DockPanel Grid.Row="0">
-                    <Button DockPanel.Dock="Left" Command="{Binding AddRoundCommand}">Add</Button>
-                    <Button DockPanel.Dock="Left" Command="{Binding RemoveRoundCommand}">Remove</Button>
+                    <Button DockPanel.Dock="Left" Command="{Binding PlanViewModel.AddRoundCommand}">Add</Button>
+                    <Button DockPanel.Dock="Left" Command="{Binding PlanViewModel.RemoveRoundCommand}">Remove</Button>
                 </DockPanel>
-                <ListBox Grid.Row="1" ItemsSource="{Binding Rounds}" SelectedIndex="{Binding SelectedRoundIndex}" >
+                <ListBox Grid.Row="1" ItemsSource="{Binding PlanViewModel.Rounds}" SelectedIndex="{Binding PlanViewModel.SelectedRoundIndex}" >
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <views:RoundView />

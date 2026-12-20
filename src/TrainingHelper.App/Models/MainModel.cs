@@ -12,7 +12,7 @@ namespace TrainingHelper.App.Models;
 
 internal class MainModel
 {
-    public event EventHandler<(int SecondsPassed, int TotalSeconds, int CurrentRound, bool Work, string ImagePath)>? CountdownStateChanged;
+    public event EventHandler<CountdownStateChangedArgs>? CountdownStateChanged;
     public IReadOnlyCollection<string> AudioDevices => _sound?.SoundDevicesNames ?? Array.Empty<string>();
 
     public string SelectedAudioDevice => _sound?.SelectedAudioDevice ?? string.Empty;
@@ -116,7 +116,7 @@ internal class MainModel
                 }
                 secondsPassed++;
 
-                CountdownStateChanged?.Invoke(this, (secondsPassed, totalSeconds, currentRound, work, imagesList.Count > 0 ? imagesList[secondsPassed % imagesList.Count] : string.Empty));
+                CountdownStateChanged?.Invoke(this, new(secondsPassed, totalSeconds, currentRound, work, imagesList.Count > 0 ? imagesList[secondsPassed % imagesList.Count] : string.Empty));
 
                 if (totalSeconds - secondsPassed <= _countdownStart.TotalSeconds)
                 {
