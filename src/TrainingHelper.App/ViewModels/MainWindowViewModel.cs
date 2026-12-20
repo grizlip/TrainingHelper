@@ -91,6 +91,7 @@ internal partial class MainWindowViewModel : ObservableObject
 
         _model = model;
         _model.CountdownStateChanged += OnCountdownStateChanged;
+        _model.CountdownInProgress += OnCountdownInProgress;
         RoundTotalSeconds = 0;
         RoundSecondsPassed = 0;
 
@@ -114,6 +115,11 @@ internal partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    private void OnCountdownInProgress(object? sender, bool e)
+    {
+        IsCountdownInProgress = e;
+    }
+
     private void OnCountdownStateChanged(object? sender, CountdownStateChangedArgs e)
     {
         Work = e.Work;
@@ -133,12 +139,11 @@ internal partial class MainWindowViewModel : ObservableObject
         CurrentRound = e.CurrentRound;
         SecondsPassed++;
     }
-    
+
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task StartCountdown(CancellationToken ct)
     {
         await StopCountdown();
-        IsCountdownInProgress = true;
 
         var roundDefinitions = new List<RoundDefinition>();
 
@@ -178,7 +183,6 @@ internal partial class MainWindowViewModel : ObservableObject
         RoundSecondsPassed = 0;
         SecondsPassed = 0;
         UpdateTotalSeconds();
-        IsCountdownInProgress = false;
         Work = true;
         Photo?.Dispose();
         Photo = null;

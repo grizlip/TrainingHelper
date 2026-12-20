@@ -13,6 +13,8 @@ namespace TrainingHelper.App.Models;
 internal class MainModel
 {
     public event EventHandler<CountdownStateChangedArgs>? CountdownStateChanged;
+    public event EventHandler<bool>? CountdownInProgress;
+
     public IReadOnlyCollection<string> AudioDevices => _sound?.SoundDevicesNames ?? Array.Empty<string>();
 
     public string SelectedAudioDevice => _sound?.SelectedAudioDevice ?? string.Empty;
@@ -45,6 +47,7 @@ internal class MainModel
     {
         _countdownCts?.Cancel();
         _countdownCts?.Dispose();
+        CountdownInProgress?.Invoke(this, true);
 
         _countdownCts = new CancellationTokenSource();
         await PlaySoundAsync(_sound != null ? _sound.PlayStartJingleAsyncAsync : null, _countdownCts.Token);
@@ -63,6 +66,8 @@ internal class MainModel
         }
 
         await PlaySoundAsync(_sound != null ? _sound.PlayEndJingleAsyncAsync : null, _countdownCts.Token);
+
+        CountdownInProgress?.Invoke(this, false);
 
         async Task<bool> DoIntervalAsync(TimeSpan workTime, TimeSpan breakTime, int currentRound, IEnumerable<string> currentImages)
         {
@@ -94,6 +99,7 @@ internal class MainModel
             await _countdownCts.CancelAsync();
         }
         _pause = false;
+        CountdownInProgress?.Invoke(this, false);
     }
 
     public void PauseResumeCountdown()

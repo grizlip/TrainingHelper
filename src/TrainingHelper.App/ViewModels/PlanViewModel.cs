@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NLog;
+using TrainingHelper.App.Models;
 using TrainingHelper.App.Settings;
 using TrainingHelper.Common.Exercise;
 using TrainingHelper.Common.Settings;
@@ -19,16 +20,28 @@ internal partial class PlanViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RemoveRoundCommand))]
     private int _selectedRoundIndex = 0;
-    
+
     [ObservableProperty]
     private ObservableCollection<RoundViewModel> _rounds = [];
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveRoundCommand))]
+    [NotifyCanExecuteChangedFor(nameof(AddRoundCommand))]
+    private bool _countdownNotInProgress;
+
     private readonly AppSettings _settings;
     private readonly IEnumerable<IRoundCustomConfig> _roundCustomConfig;
+    private readonly MainModel _model;
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
 
-    public PlanViewModel(ISettingsService<AppSettings> settingsService, IEnumerable<IRoundCustomConfig> roundCustomConfig)
+    public PlanViewModel(ISettingsService<AppSettings> settingsService, IEnumerable<IRoundCustomConfig> roundCustomConfig, MainModel model)
     {
+        CountdownNotInProgress = true;
+        _model = model;
+        _model.CountdownInProgress += (s, e) =>
+        {
+            CountdownNotInProgress = !e;
+        };
         _settings = settingsService.Load();
         _roundCustomConfig = roundCustomConfig;
 
@@ -56,7 +69,7 @@ internal partial class PlanViewModel : ObservableObject
         };
     }
 
-    [RelayCommand()]
+    [RelayCommand(CanExecute = nameof(CountdownNotInProgress))]
     private async Task AddRound()
     {
         Rounds.Add(new RoundViewModel(_settings.WorkTime, _settings.BreakTime, true, _roundCustomConfig));
@@ -85,5 +98,5 @@ internal partial class PlanViewModel : ObservableObject
         }
     }
 
-    private bool CanRemoveRound() => SelectedRoundIndex >= 0 && SelectedRoundIndex < Rounds.Count;
+    private bool CanRemoveRound() => SelectedRoundIndex >= 0 && SelectedRoundIndex < Rounds.Count && CountdownNotInProgress;
 }

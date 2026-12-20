@@ -113,13 +113,13 @@
                 </ContentControl>
             </Grid>
         </TabItem>
-        <TabItem Header="Plan">
-            <Grid RowDefinitions="Auto,*" IsEnabled="{Binding !IsCountdownInProgress}">
+        <TabItem Header="Plan" DataContext="{Binding PlanViewModel}" >
+            <Grid RowDefinitions="Auto,*" IsEnabled="{Binding CountdownNotInProgress}">
                 <DockPanel Grid.Row="0">
-                    <Button DockPanel.Dock="Left" Command="{Binding PlanViewModel.AddRoundCommand}">Add</Button>
-                    <Button DockPanel.Dock="Left" Command="{Binding PlanViewModel.RemoveRoundCommand}">Remove</Button>
+                    <Button DockPanel.Dock="Left" Command="{Binding AddRoundCommand}">Add</Button>
+                    <Button DockPanel.Dock="Left" Command="{Binding RemoveRoundCommand}">Remove</Button>
                 </DockPanel>
-                <ListBox Grid.Row="1" ItemsSource="{Binding PlanViewModel.Rounds}" SelectedIndex="{Binding PlanViewModel.SelectedRoundIndex}" >
+                <ListBox Grid.Row="1" ItemsSource="{Binding Rounds}" SelectedIndex="{Binding SelectedRoundIndex}" >
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <views:RoundView />
