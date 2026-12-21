@@ -30,6 +30,7 @@ internal partial class MainWindowViewModel : ObservableObject
     private int _roundTotalSeconds = 0;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(StartCountdownCommand))]
     [NotifyCanExecuteChangedFor(nameof(PauseResumeCountdownCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopCountdownCommand))]
     private bool _isCountdownInProgress = false;
