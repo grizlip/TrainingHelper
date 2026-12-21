@@ -6,7 +6,7 @@ using TrainingHelper.Sdl.Settings;
 
 namespace TrainingHelper.Sdl;
 
-internal class SDLSound : IDisposable, ISound
+internal class SDLSound : IDisposable, IPlaySound, IManageSoundDevice
 {
     public IReadOnlyCollection<string> SoundDevicesNames => _soundDevicesNames;
     public string SelectedAudioDevice => _settingsService.Load().DefaultAudioDeviceSelection ?? string.Empty;
@@ -60,7 +60,7 @@ internal class SDLSound : IDisposable, ISound
         }
     }
 
-    public void ChangeAudiDevice(string audioDeviceName)
+    public void ChangeAudioDevice(string audioDeviceName)
     {
         if (_soundDeviceId != 0)
         {
@@ -70,8 +70,8 @@ internal class SDLSound : IDisposable, ISound
     }
 
     public async Task PlayCountdownJingleAsync(CancellationToken ct) => await PlaySoundAsync(_countdownJingle, ct);
-    public async Task PlayStartJingleAsyncAsync(CancellationToken ct) => await PlaySoundAsync(_startStopJingle.Reverse(), ct);
-    public async Task PlayEndJingleAsyncAsync(CancellationToken ct) => await PlaySoundAsync(_startStopJingle, ct);
+    public async Task PlayStartJingleAsync(CancellationToken ct) => await PlaySoundAsync(_startStopJingle.Reverse(), ct);
+    public async Task PlayEndJingleAsync(CancellationToken ct) => await PlaySoundAsync(_startStopJingle, ct);
     public async Task PlayBreakJingleAsync(CancellationToken ct) => await PlaySoundAsync(_workBreakJingle.Reverse(), ct);
     public async Task PlayWorkJingleAsync(CancellationToken ct) => await PlaySoundAsync(_workBreakJingle, ct);
 

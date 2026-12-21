@@ -61,11 +61,13 @@ internal partial class MainWindowViewModel : ObservableObject
 
     private bool CanStart() => PlanViewModel.Rounds.Count > 0 && !IsCountdownInProgress;
 
-    private readonly MainModel _model;
+    private readonly Workout _workout;
+    private readonly ManageSoundDevice _manageSoundDevice;
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
 
-    public MainWindowViewModel(MainModel model, PlanViewModel planViewModel)
+    public MainWindowViewModel(Workout workout, PlanViewModel planViewModel, ManageSoundDevice manageSoundDevice)
     {
+        _manageSoundDevice = manageSoundDevice;
         _planViewModel = planViewModel;
         _planViewModel.Rounds.CollectionChanged += (s, e) =>
         {
@@ -90,17 +92,17 @@ internal partial class MainWindowViewModel : ObservableObject
 
         };
 
-        _model = model;
-        _model.CountdownStateChanged += OnCountdownStateChanged;
-        _model.CountdownInProgress += OnCountdownInProgress;
+        _workout = workout;
+        _workout.WorkoutStateChanged += OnCountdownStateChanged;
+        _workout.CountdownInProgress += OnCountdownInProgress;
         RoundTotalSeconds = 0;
         RoundSecondsPassed = 0;
 
-        AudioDevices = new ObservableCollection<string>(_model.AudioDevices);
+        AudioDevices = new ObservableCollection<string>(_manageSoundDevice.AudioDevices);
         HasAudioDevices = AudioDevices.Count > 0;
         if (HasAudioDevices)
         {
-            SelectedAudioDevice = model.SelectedAudioDevice;
+            SelectedAudioDevice = _manageSoundDevice.SelectedAudioDevice;
         }
     }
 
@@ -108,7 +110,7 @@ internal partial class MainWindowViewModel : ObservableObject
     {
         if (!string.IsNullOrEmpty(value) && AudioDevices.Contains(value))
         {
-            _model.ChangeSelectedAudioDevice(value);
+            _manageSoundDevice.ChangeSelectedAudioDevice(value);
         }
         else
         {
@@ -121,7 +123,7 @@ internal partial class MainWindowViewModel : ObservableObject
         IsCountdownInProgress = e;
     }
 
-    private void OnCountdownStateChanged(object? sender, CountdownStateChangedArgs e)
+    private void OnCountdownStateChanged(object? sender, WorkoutStateChangedArgs e)
     {
         Work = e.Work;
         Photo?.Dispose();
@@ -152,21 +154,21 @@ internal partial class MainWindowViewModel : ObservableObject
         {
             roundDefinitions.Add(await round.GetRoundDefinitionAsync(ct));
         }
-        await _model.StartCountdownAsync(roundDefinitions);
+        await _workout.StartCountdownAsync(roundDefinitions);
         UpdateGuiStateAfterStopCountdown();
     }
 
     [RelayCommand(CanExecute = nameof(IsCountdownInProgress))]
     private async Task StopCountdown()
     {
-        await _model.StopCountdownAsync();
+        await _workout.StopCountdownAsync();
         UpdateGuiStateAfterStopCountdown();
     }
 
     [RelayCommand(CanExecute = nameof(IsCountdownInProgress))]
     private void PauseResumeCountdown()
     {
-        _model.PauseResumeCountdown();
+        _workout.PauseResumeCountdown();
     }
 
     private void UpdateGuiStateAfterStopCountdown()

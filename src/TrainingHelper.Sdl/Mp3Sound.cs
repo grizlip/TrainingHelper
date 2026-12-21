@@ -6,7 +6,7 @@ using TrainingHelper.Sdl.Settings;
 
 namespace TrainingHelper.Sdl;
 
-internal sealed class Mp3Sound : ISound, IDisposable
+internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
 {
     private const int DefaultMusicVolume = 64;
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
@@ -34,7 +34,7 @@ internal sealed class Mp3Sound : ISound, IDisposable
         InitializeMixer(string.IsNullOrEmpty(_selectedAudioDeviceName) ? null : _selectedAudioDeviceName);
     }
 
-    public void ChangeAudiDevice(string audioDeviceName)
+    public void ChangeAudioDevice(string audioDeviceName)
     {
         if (string.IsNullOrWhiteSpace(audioDeviceName))
         {
@@ -107,8 +107,8 @@ internal sealed class Mp3Sound : ISound, IDisposable
 
     public async Task PlayWorkJingleAsync(CancellationToken ct) => await PlayMp3Async(SoundType.Work, ct);
     public async Task PlayBreakJingleAsync(CancellationToken ct) => await PlayMp3Async(SoundType.Break, ct);
-    public async Task PlayStartJingleAsyncAsync(CancellationToken ct) => await PlayMp3Async(SoundType.Start, ct);
-    public async Task PlayEndJingleAsyncAsync(CancellationToken ct) => await PlayMp3Async(SoundType.End, ct);
+    public async Task PlayStartJingleAsync(CancellationToken ct) => await PlayMp3Async(SoundType.Start, ct);
+    public async Task PlayEndJingleAsync(CancellationToken ct) => await PlayMp3Async(SoundType.End, ct);
     public async Task PlayCountdownJingleAsync(CancellationToken ct) => await PlayMp3Async(SoundType.Countdown, ct);
 
     public void Dispose()

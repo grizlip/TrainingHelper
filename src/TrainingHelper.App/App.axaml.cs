@@ -55,9 +55,10 @@ public partial class App : Application
 
         collection.AddSingleton<ISettingsService<AppSettings>>(_jsonSettingsService);
         collection.AddSdlSound();
-        collection.AddSingleton<MainModel>();
+        collection.AddSingleton<Workout>();
         collection.AddSingleton<PlanViewModel>();
         collection.AddSingleton<MainWindowViewModel>();
+        collection.AddSingleton<ManageSoundDevice>();
         var services = collection.BuildServiceProvider();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

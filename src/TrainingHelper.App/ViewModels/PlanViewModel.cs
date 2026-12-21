@@ -31,14 +31,14 @@ internal partial class PlanViewModel : ObservableObject
 
     private readonly AppSettings _settings;
     private readonly IEnumerable<IRoundCustomConfig> _roundCustomConfig;
-    private readonly MainModel _model;
+    private readonly Workout _workout;
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
 
-    public PlanViewModel(ISettingsService<AppSettings> settingsService, IEnumerable<IRoundCustomConfig> roundCustomConfig, MainModel model)
+    public PlanViewModel(ISettingsService<AppSettings> settingsService, IEnumerable<IRoundCustomConfig> roundCustomConfig, Workout workout)
     {
         CountdownNotInProgress = true;
-        _model = model;
-        _model.CountdownInProgress += (s, e) =>
+        _workout = workout;
+        _workout.CountdownInProgress += (s, e) =>
         {
             CountdownNotInProgress = !e;
         };

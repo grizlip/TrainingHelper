@@ -10,37 +10,24 @@ using System.Linq;
 
 namespace TrainingHelper.App.Models;
 
-internal class MainModel
+internal class Workout
 {
-    public event EventHandler<CountdownStateChangedArgs>? CountdownStateChanged;
+    public event EventHandler<WorkoutStateChangedArgs>? WorkoutStateChanged;
     public event EventHandler<bool>? CountdownInProgress;
 
-    public IReadOnlyCollection<string> AudioDevices => _sound?.SoundDevicesNames ?? Array.Empty<string>();
-
-    public string SelectedAudioDevice => _sound?.SelectedAudioDevice ?? string.Empty;
-
     private CancellationTokenSource? _countdownCts = null;
-    private readonly ISound? _sound;
-
+    private readonly IPlaySound? _sound;
     private bool _pause = false;
+
     private readonly TimeSpan _countdownStart = TimeSpan.Zero;
     private static readonly TimeSpan _oneSecond = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _maxBeepTime = TimeSpan.FromMilliseconds(200);
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
 
-    public MainModel(ISound sound, ISettingsService<AppSettings> settingsService)
+    public Workout(IPlaySound sound, ISettingsService<AppSettings> settingsService)
     {
         _sound = sound;
         _countdownStart = settingsService.Load().CountdownStart;
-        if (_sound?.SoundDevicesNames.Count == 0)
-        {
-            _logger.Warn($"Can't find any sound devices names. There will be no sound.");
-        }
-    }
-
-    public void ChangeSelectedAudioDevice(string deviceName)
-    {
-        _sound?.ChangeAudiDevice(deviceName);
     }
 
     public async Task StartCountdownAsync(IEnumerable<RoundDefinition> roundDefinitions)
@@ -48,9 +35,9 @@ internal class MainModel
         _countdownCts?.Cancel();
         _countdownCts?.Dispose();
         CountdownInProgress?.Invoke(this, true);
-
+        _logger.Trace($"Countdown start.");
         _countdownCts = new CancellationTokenSource();
-        await PlaySoundAsync(_sound != null ? _sound.PlayStartJingleAsyncAsync : null, _countdownCts.Token);
+        await PlaySoundAsync(_sound != null ? _sound.PlayStartJingleAsync : null, _countdownCts.Token);
 
         int roundNumber = 1;
         foreach (var round in roundDefinitions)
@@ -65,10 +52,10 @@ internal class MainModel
             }
         }
 
-        await PlaySoundAsync(_sound != null ? _sound.PlayEndJingleAsyncAsync : null, _countdownCts.Token);
+        await PlaySoundAsync(_sound != null ? _sound.PlayEndJingleAsync : null, _countdownCts.Token);
 
         CountdownInProgress?.Invoke(this, false);
-
+        _logger.Trace($"Countdown finished.");
         async Task<bool> DoIntervalAsync(TimeSpan workTime, TimeSpan breakTime, int currentRound, IEnumerable<string> currentImages)
         {
             if (_countdownCts.Token.IsCancellationRequested)
@@ -100,11 +87,20 @@ internal class MainModel
         }
         _pause = false;
         CountdownInProgress?.Invoke(this, false);
+        _logger.Trace($"Countdown stopped.");
     }
 
     public void PauseResumeCountdown()
     {
         _pause = !_pause;
+        if (_pause)
+        {
+            _logger.Trace("Countdown paused");
+        }
+        else
+        {
+            _logger.Trace($"Countdown resumed.");
+        }
     }
 
     private async Task<bool> CountdownAsync(int totalSeconds, bool work, int currentRound, IEnumerable<string> imagesPaths, CancellationToken token)
@@ -122,7 +118,7 @@ internal class MainModel
                 }
                 secondsPassed++;
 
-                CountdownStateChanged?.Invoke(this, new(secondsPassed, totalSeconds, currentRound, work, imagesList.Count > 0 ? imagesList[secondsPassed % imagesList.Count] : string.Empty));
+                WorkoutStateChanged?.Invoke(this, new(secondsPassed, totalSeconds, currentRound, work, imagesList.Count > 0 ? imagesList[secondsPassed % imagesList.Count] : string.Empty));
 
                 if (totalSeconds - secondsPassed <= _countdownStart.TotalSeconds)
                 {
@@ -140,7 +136,15 @@ internal class MainModel
 
     private async Task<bool> PlaySoundAsync(Func<CancellationToken, Task>? playFunction, CancellationToken ct)
     {
-        await (playFunction != null ? playFunction(ct) : Task.CompletedTask);
+        try
+        {
+            await (playFunction != null ? playFunction(ct) : Task.CompletedTask);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Error while trying to play sound");
+        }
+
         return !ct.IsCancellationRequested;
     }
 }

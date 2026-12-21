@@ -12,14 +12,21 @@ public static class TrainingHelperSdl
     {
         var soundConfig = new JsonSettingsService<SoundConfig>();
         collection.AddSingleton<ISettingsService<SoundConfig>>(soundConfig);
-        
+
         if (soundConfig.Load().SoundFiles.Count == Enum.GetValues(typeof(SoundType)).Length)
         {
-            collection.AddSingleton<ISound, Mp3Sound>();
+            Register<Mp3Sound>(collection);
         }
         else
         {
-            collection.AddSingleton<ISound, SDLSound>();
+            Register<SDLSound>(collection);
         }
+    }
+
+    private static void Register<T>(IServiceCollection collection) where T : class, IPlaySound, IManageSoundDevice
+    {
+        collection.AddSingleton<T>();
+        collection.AddSingleton<IPlaySound>(sp => sp.GetRequiredService<T>());
+        collection.AddSingleton<IManageSoundDevice>(sp => sp.GetRequiredService<T>());
     }
 }
