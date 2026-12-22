@@ -58,7 +58,6 @@ public partial class App : Application
         collection.AddSingleton<Workout>();
         collection.AddSingleton<PlanViewModel>();
         collection.AddSingleton<MainWindowViewModel>();
-        collection.AddSingleton<ManageSoundDevice>();
         var services = collection.BuildServiceProvider();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

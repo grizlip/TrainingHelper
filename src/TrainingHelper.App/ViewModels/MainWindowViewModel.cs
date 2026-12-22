@@ -9,6 +9,7 @@ using TrainingHelper.App.Models;
 using System.Collections.Generic;
 using System.Threading;
 using System.Linq;
+using TrainingHelper.Common.Sound;
 
 namespace TrainingHelper.App.ViewModels;
 
@@ -62,10 +63,11 @@ internal partial class MainWindowViewModel : ObservableObject
     private bool CanStart() => PlanViewModel.Rounds.Count > 0 && !IsCountdownInProgress;
 
     private readonly Workout _workout;
-    private readonly ManageSoundDevice _manageSoundDevice;
+    private readonly IManageSoundDevice _manageSoundDevice;
+
     private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
 
-    public MainWindowViewModel(Workout workout, PlanViewModel planViewModel, ManageSoundDevice manageSoundDevice)
+    public MainWindowViewModel(Workout workout, PlanViewModel planViewModel, IManageSoundDevice manageSoundDevice)
     {
         _manageSoundDevice = manageSoundDevice;
         _planViewModel = planViewModel;
@@ -98,7 +100,7 @@ internal partial class MainWindowViewModel : ObservableObject
         RoundTotalSeconds = 0;
         RoundSecondsPassed = 0;
 
-        AudioDevices = new ObservableCollection<string>(_manageSoundDevice.AudioDevices);
+        AudioDevices = new ObservableCollection<string>(_manageSoundDevice.SoundDevicesNames ?? []);
         HasAudioDevices = AudioDevices.Count > 0;
         if (HasAudioDevices)
         {
@@ -110,7 +112,16 @@ internal partial class MainWindowViewModel : ObservableObject
     {
         if (!string.IsNullOrEmpty(value) && AudioDevices.Contains(value))
         {
-            _manageSoundDevice.ChangeSelectedAudioDevice(value);
+
+            _logger.Trace($"Changed audio device to {value}");
+            try
+            {
+                _manageSoundDevice?.ChangeAudioDevice(value);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, $"Error while trying to change audio device to {value}");
+            }
         }
         else
         {
