@@ -1,6 +1,6 @@
 using System.Text.Json;
-using TrainingHelper.FreeExerciseDbApi.Models;
 using NLog;
+using TrainingHelper.FreeExerciseDbApi.Models;
 
 var logger = LogManager.GetCurrentClassLogger();
 

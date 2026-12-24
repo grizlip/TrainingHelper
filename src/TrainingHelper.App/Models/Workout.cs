@@ -1,7 +1,7 @@
 using NLog;
-using TrainingHelper.Common.Sound;
 using TrainingHelper.App.Settings;
 using TrainingHelper.Common.Settings;
+using TrainingHelper.Common.Sound;
 
 namespace TrainingHelper.App.Models;
 

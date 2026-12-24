@@ -1,4 +1,4 @@
-﻿namespace TrainingHelper.Common.Sound;
+namespace TrainingHelper.Common.Sound;
 
 public interface IPlaySound
 {

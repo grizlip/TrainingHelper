@@ -5,6 +5,9 @@ namespace TrainingHelper.Common.Exercise;
 
 public interface IRoundCustomConfig : IPlugin
 {
-    Control ConfigurationControl { get; }
+    Control ConfigurationControl
+    {
+        get;
+    }
     IAsyncEnumerable<string> GetImagesPaths(CancellationToken ct);
 }

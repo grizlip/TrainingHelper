@@ -1,7 +1,7 @@
-﻿using TrainingHelper.Common.Sound;
-using SDL2;
 using NLog;
+using SDL2;
 using TrainingHelper.Common.Settings;
+using TrainingHelper.Common.Sound;
 using TrainingHelper.Sdl.Settings;
 
 namespace TrainingHelper.Sdl;

@@ -1,6 +1,6 @@
 namespace TrainingHelper.Common.Sound;
 
-public enum SoundType 
+public enum SoundType
 {
     Work,
     Break,

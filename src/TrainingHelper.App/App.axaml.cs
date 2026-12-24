@@ -1,19 +1,19 @@
+using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using TrainingHelper.App.ViewModels;
-using TrainingHelper.App.Views;
 using Microsoft.Extensions.DependencyInjection;
-using TrainingHelper.Sdl;
+using NLog;
 using TrainingHelper.App.Models;
 using TrainingHelper.App.Settings;
-using TrainingHelper.Common.Settings.JSON;
-using TrainingHelper.Common.Settings;
-using TrainingHelper.Common.Plugins;
+using TrainingHelper.App.ViewModels;
+using TrainingHelper.App.Views;
 using TrainingHelper.Common.Exercise;
-using NLog;
-using System.Collections.Generic;
-using System;
+using TrainingHelper.Common.Plugins;
+using TrainingHelper.Common.Settings;
+using TrainingHelper.Common.Settings.JSON;
+using TrainingHelper.Sdl;
 
 namespace TrainingHelper.App;
 

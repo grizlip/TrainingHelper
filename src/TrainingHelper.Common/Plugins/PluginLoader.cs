@@ -1,5 +1,5 @@
-using NLog;
 using System.Reflection;
+using NLog;
 using TrainingHelper.Common.Settings.JSON;
 
 namespace TrainingHelper.Common.Plugins;
