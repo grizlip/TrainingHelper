@@ -7,7 +7,7 @@ public sealed class JsonSettingsService<TSettings> : ISettingsService<TSettings>
 {
     private readonly string _filePath;
     private readonly JsonSerializerOptions _jsonOptions;
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     public JsonSettingsService(string? alternativeRootConfigPath = null)
     {

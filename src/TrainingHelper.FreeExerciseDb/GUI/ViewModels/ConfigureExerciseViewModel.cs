@@ -7,20 +7,23 @@ using TrainingHelper.FreeExerciseDb.GUI.Models;
 
 namespace TrainingHelper.FreeExerciseDb.GUI.ViewModels;
 
-internal record ExerciseId(string Name, string Id);
+internal sealed record ExerciseId(string Name, string Id);
 
-internal partial class ConfigureExerciseViewModel : ObservableObject
+internal sealed partial class ConfigureExerciseViewModel : ObservableObject
 {
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     [ObservableProperty]
-    private ObservableCollection<ExerciseId> _exerciseIds = new ObservableCollection<ExerciseId>();
+    public partial ObservableCollection<ExerciseId> ExerciseIds { get; set; } = new ObservableCollection<ExerciseId>();
 
     [ObservableProperty]
-    private ExerciseId? _selectedExercise = null;
+    public partial ExerciseId? SelectedExercise
+    {
+        get; set;
+    }
 
     [ObservableProperty]
-    private ObservableCollection<Bitmap> _images = new ObservableCollection<Bitmap>();
+    public partial ObservableCollection<Bitmap> Images { get; set; } = new ObservableCollection<Bitmap>();
 
     private readonly IConfigureExerciseModel _model;
 
@@ -65,9 +68,9 @@ internal partial class ConfigureExerciseViewModel : ObservableObject
     [RelayCommand]
     private async Task Loaded(CancellationToken ct)
     {
-        await foreach(var exercise in _model.GetExercises(ct))
+        await foreach (var exercise in _model.GetExercises(ct))
         {
-            ExerciseIds.Add(new(exercise.Name, exercise.ExerciseId));    
+            ExerciseIds.Add(new(exercise.Name, exercise.ExerciseId));
         }
     }
 }

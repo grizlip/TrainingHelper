@@ -8,9 +8,9 @@ using TrainingHelper.FreeExerciseDb.Settings;
 
 namespace TrainingHelper.FreeExerciseDb.GUI.Models;
 
-internal class LocalConfigureExerciseModel : IConfigureExerciseModel
+internal sealed class LocalConfigureExerciseModel : IConfigureExerciseModel
 {
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
     private readonly string _jsonExerciseFile;
     private readonly string _imagesBasePath;
 

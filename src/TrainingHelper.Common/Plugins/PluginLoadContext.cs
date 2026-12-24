@@ -4,12 +4,12 @@ using NLog;
 
 namespace TrainingHelper.Common.Plugins;
 
-internal class PluginLoadContext : AssemblyLoadContext
+internal sealed class PluginLoadContext : AssemblyLoadContext
 {
     private readonly AssemblyDependencyResolver _resolver;
     private readonly ISharedAssemblyPolicy _sharedPolicy;
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
-    
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
+
     public PluginLoadContext(string pluginPath, ISharedAssemblyPolicy sharedPolicy)
         : base(name: Path.GetFileNameWithoutExtension(pluginPath), isCollectible: false)
     {

@@ -19,7 +19,7 @@ internal abstract class FreeExerciseDbCustomConfig
 
     protected IConfigureExerciseModel? _model;
 
-    protected Control? _control = null;
+    protected Control? _control;
 
     protected ISettingsService<FreeExerciseDbConfig>? _settingsService;
 

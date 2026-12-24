@@ -1,11 +1,8 @@
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using System.Threading;
-using System.Threading.Tasks;
 using Avalonia.Controls;
 using TrainingHelper.Common.Exercise;
 
-internal class NoneRoundCustomConfigFactory : IRoundCustomConfig
+internal sealed class NoneRoundCustomConfigFactory : IRoundCustomConfig
 {
     public string Id => string.Empty;
 

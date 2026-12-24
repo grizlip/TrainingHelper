@@ -1,8 +1,7 @@
-using System;
 
 namespace TrainingHelper.App.Settings;
 
-internal class AppSettings
+internal sealed class AppSettings
 {
     public TimeSpan WorkTime { get; set; } = TimeSpan.FromSeconds(30);
     public TimeSpan BreakTime { get; set; } = TimeSpan.FromSeconds(3);

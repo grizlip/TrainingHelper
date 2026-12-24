@@ -3,7 +3,7 @@ using TrainingHelper.FreeExerciseDb.GUI.Models;
 
 namespace TrainingHelper.FreeExerciseDb.CustomConfig;
 
-internal class LocalFreeExerciseDbCustomConfig : FreeExerciseDbCustomConfig, IRoundCustomConfig
+internal sealed class LocalFreeExerciseDbCustomConfig : FreeExerciseDbCustomConfig, IRoundCustomConfig
 {
     public string Id => "LocalFreeExerciseDbCustomConfig";
     public string Description => "Local FreeExerciseDb Custom Config";

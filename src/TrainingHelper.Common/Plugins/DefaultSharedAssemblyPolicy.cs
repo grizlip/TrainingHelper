@@ -24,13 +24,17 @@ public class DefaultSharedAssemblyPolicy : ISharedAssemblyPolicy
         };
     }
 
-    public bool IsShared(string name)
+    public bool IsShared(string assemblyName)
     {
-        return _sharedNames.Contains(name);
+        return _sharedNames.Contains(assemblyName);
     }
 
     public Assembly Resolve(AssemblyName requested)
     {
+        if (requested == null)
+        {
+            throw new ArgumentNullException(nameof(requested));
+        }
         if (requested.Name == null || !IsShared(requested.Name))
         {
             throw new InvalidOperationException($"Assembly '{requested.Name}' is not shared.");

@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NLog;
@@ -13,26 +10,32 @@ using TrainingHelper.Common.Settings;
 
 namespace TrainingHelper.App.ViewModels;
 
-internal partial class PlanViewModel : ObservableObject
+internal sealed partial class PlanViewModel : ObservableObject
 {
     public event EventHandler? RoundsChanged;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RemoveRoundCommand))]
-    private int _selectedRoundIndex = 0;
+    public partial int SelectedRoundIndex
+    {
+        get; set;
+    }
 
     [ObservableProperty]
-    private ObservableCollection<RoundViewModel> _rounds = [];
+    public partial ObservableCollection<RoundViewModel> Rounds { get; set; } = [];
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RemoveRoundCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddRoundCommand))]
-    private bool _countdownNotInProgress;
+    public partial bool CountdownNotInProgress
+    {
+        get; set;
+    }
 
     private readonly AppSettings _settings;
     private readonly IEnumerable<IRoundCustomConfig> _roundCustomConfig;
     private readonly Workout _workout;
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     public PlanViewModel(ISettingsService<AppSettings> settingsService, IEnumerable<IRoundCustomConfig> roundCustomConfig, Workout workout)
     {

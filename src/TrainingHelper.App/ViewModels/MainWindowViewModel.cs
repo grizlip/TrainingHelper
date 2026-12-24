@@ -1,77 +1,92 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Threading.Tasks;
+﻿using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NLog;
 using TrainingHelper.App.Models;
-using System.Collections.Generic;
-using System.Threading;
-using System.Linq;
 using TrainingHelper.Common.Sound;
 
 namespace TrainingHelper.App.ViewModels;
 
-internal partial class MainWindowViewModel : ObservableObject
+internal sealed partial class MainWindowViewModel : ObservableObject
 {
     [ObservableProperty]
-    private PlanViewModel _planViewModel;
+    public partial PlanViewModel PlanViewModel
+    {
+        get;
+        set;
+    }
 
     [ObservableProperty]
-    private int _secondsPassed = 0;
+    public partial int SecondsPassed { get; set; } = 0;
 
     [ObservableProperty]
-    private int _totalSeconds = 0;
+    public partial int TotalSeconds { get; set; } = 0;
 
     [ObservableProperty]
-    private int _roundSecondsPassed = 0;
+    public partial int RoundSecondsPassed { get; set; } = 0;
 
     [ObservableProperty]
-    private int _roundTotalSeconds = 0;
+    public partial int RoundTotalSeconds { get; set; } = 0;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StartCountdownCommand))]
     [NotifyCanExecuteChangedFor(nameof(PauseResumeCountdownCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopCountdownCommand))]
-    private bool _isCountdownInProgress = false;
+    public partial bool IsCountdownInProgress { get; set; } = false;
 
     [ObservableProperty]
-    private int _totalRounds = 0;
+    public partial int TotalRounds { get; set; } = 0;
 
     [ObservableProperty]
-    private int _currentRound = 0;
+    public partial int CurrentRound { get; set; } = 0;
 
     [ObservableProperty]
-    private bool _work = true;
+    public partial bool Work { get; set; } = true;
 
     [ObservableProperty]
-    private Bitmap? _photo;
+    public partial Bitmap? Photo
+    {
+        get;
+        set;
+    }
 
     [ObservableProperty]
-    private bool _showImages;
+    public partial bool ShowImages
+    {
+        get;
+        set;
+    }
 
     [ObservableProperty]
-    private bool _hasAudioDevices;
+    public partial bool HasAudioDevices
+    {
+        get;
+        set;
+    }
 
     [ObservableProperty]
-    private ObservableCollection<string> _audioDevices = [];
+    public partial ObservableCollection<string> AudioDevices { get; set; } = [];
 
     [ObservableProperty]
-    private string? _selectedAudioDevice;
+    public partial string? SelectedAudioDevice
+    {
+        get;
+        set;
+    }
 
     private bool CanStart() => PlanViewModel.Rounds.Count > 0 && !IsCountdownInProgress;
 
     private readonly Workout _workout;
     private readonly IManageSoundDevice _manageSoundDevice;
 
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     public MainWindowViewModel(Workout workout, PlanViewModel planViewModel, IManageSoundDevice manageSoundDevice)
     {
         _manageSoundDevice = manageSoundDevice;
-        _planViewModel = planViewModel;
-        _planViewModel.Rounds.CollectionChanged += (s, e) =>
+        PlanViewModel = planViewModel;
+        PlanViewModel.Rounds.CollectionChanged += (s, e) =>
         {
             TotalRounds = PlanViewModel.Rounds.Sum(r => r.Repetitions);
             if (PlanViewModel.Rounds.Count > 0)
@@ -85,8 +100,7 @@ internal partial class MainWindowViewModel : ObservableObject
             UpdateTotalSeconds();
             StartCountdownCommand.NotifyCanExecuteChanged();
         };
-
-        _planViewModel.RoundsChanged += (s, a) =>
+        PlanViewModel.RoundsChanged += (s, a) =>
         {
             TotalRounds = PlanViewModel.Rounds.Sum(r => r.Repetitions);
             UpdateCurrentRound(PlanViewModel.Rounds[0].Interval, 1);

@@ -7,7 +7,7 @@ using TrainingHelper.FreeExerciseDb.JSON;
 
 namespace TrainingHelper.FreeExerciseDb.GUI.Models;
 
-internal class ApiConfigureExerciseModel : IConfigureExerciseModel
+internal sealed class ApiConfigureExerciseModel : IConfigureExerciseModel
 {
     private readonly HttpClient _httpClient;
     private readonly Uri _baseUri;
@@ -18,7 +18,7 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip
     };
 
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     public ApiConfigureExerciseModel(HttpClient httpClient, string apiUrl)
     {
@@ -34,7 +34,7 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
 
         if (response.IsSuccessStatusCode)
         {
-            var exercise = await JsonSerializer.DeserializeAsync<Exercise>(response.Content.ReadAsStream(), jsonSerializerOptions, ct);
+            var exercise = await JsonSerializer.DeserializeAsync<Exercise>(response.Content.ReadAsStream(ct), jsonSerializerOptions, ct);
             if (exercise is not null)
             {
                 ObjectCache cache = MemoryCache.Default;
@@ -86,7 +86,7 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
                         AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(20)
                     };
                     policy.ChangeMonitors.Add(new HostFileChangeMonitor(downloadedImages));
-                    
+
                     cache.Set(exercise.Id, downloadedImages, policy);
                 }
             }
@@ -114,7 +114,7 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
 
             if (response.IsSuccessStatusCode)
             {
-                var currentPage = await JsonSerializer.DeserializeAsync<SinglePage>(response.Content.ReadAsStream(), jsonSerializerOptions, ct);
+                var currentPage = await JsonSerializer.DeserializeAsync<SinglePage>(response.Content.ReadAsStream(ct), jsonSerializerOptions, ct);
 
                 if (currentPage is not null)
                 {
@@ -143,11 +143,20 @@ internal class ApiConfigureExerciseModel : IConfigureExerciseModel
         }
     }
 
-    internal class SinglePage
+    internal sealed class SinglePage
     {
-        public int Total { get; set; } = 0;
-        public int Page { get; set; } = 0;
-        public int PageSize { get; set; } = 0;
+        public int Total
+        {
+            get; set;
+        }
+        public int Page
+        {
+            get; set;
+        }
+        public int PageSize
+        {
+            get; set;
+        }
         public List<Exercise> Data { get; set; } = [];
     }
 }

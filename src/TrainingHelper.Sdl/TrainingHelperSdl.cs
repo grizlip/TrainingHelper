@@ -13,7 +13,7 @@ public static class TrainingHelperSdl
         var soundConfig = new JsonSettingsService<SoundConfig>();
         collection.AddSingleton<ISettingsService<SoundConfig>>(soundConfig);
 
-        if (soundConfig.Load().SoundFiles.Count == Enum.GetValues(typeof(SoundType)).Length)
+        if (soundConfig.Load().SoundFiles.Count == Enum.GetValues<SoundType>().Length)
         {
             Register<Mp3Sound>(collection);
         }

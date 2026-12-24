@@ -1,28 +1,23 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using NLog;
 using TrainingHelper.Common.Sound;
 using TrainingHelper.App.Settings;
 using TrainingHelper.Common.Settings;
-using System.Linq;
 
 namespace TrainingHelper.App.Models;
 
-internal class Workout
+internal sealed class Workout : IAsyncDisposable
 {
     public event EventHandler<WorkoutStateChangedArgs>? WorkoutStateChanged;
     public event EventHandler<bool>? CountdownInProgress;
 
-    private CancellationTokenSource? _countdownCts = null;
+    private CancellationTokenSource? _countdownCts;
     private readonly IPlaySound? _sound;
-    private bool _pause = false;
+    private bool _pause;
 
     private readonly TimeSpan _countdownStart = TimeSpan.Zero;
     private static readonly TimeSpan _oneSecond = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _maxBeepTime = TimeSpan.FromMilliseconds(200);
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     public Workout(IPlaySound sound, ISettingsService<AppSettings> settingsService)
     {
@@ -103,6 +98,15 @@ internal class Workout
         }
     }
 
+    public async ValueTask DisposeAsync()
+    {
+        if (_countdownCts != null)
+        {
+            await _countdownCts.CancelAsync();
+            _countdownCts.Dispose();
+        }
+    }
+
     private async Task<bool> CountdownAsync(int totalSeconds, bool work, int currentRound, IEnumerable<string> imagesPaths, CancellationToken token)
     {
         var secondsPassed = 0;
@@ -134,7 +138,7 @@ internal class Workout
         return true;
     }
 
-    private async Task<bool> PlaySoundAsync(Func<CancellationToken, Task>? playFunction, CancellationToken ct)
+    private static async Task<bool> PlaySoundAsync(Func<CancellationToken, Task>? playFunction, CancellationToken ct)
     {
         try
         {
@@ -147,4 +151,5 @@ internal class Workout
 
         return !ct.IsCancellationRequested;
     }
+
 }

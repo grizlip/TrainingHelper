@@ -9,7 +9,7 @@ namespace TrainingHelper.Sdl;
 internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
 {
     private const int DefaultMusicVolume = 64;
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
     private readonly List<string> _soundDevicesNames = [];
     private readonly Dictionary<SoundType, string> _sounds = [];
     private readonly SemaphoreSlim _playLock = new(1, 1);
@@ -21,9 +21,9 @@ internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
     public IReadOnlyCollection<string> SoundDevicesNames => _soundDevicesNames;
 
     public string SelectedAudioDevice => _selectedAudioDeviceName ?? string.Empty;
-    
+
     private readonly ISettingsService<SoundConfig> _settingsService;
-    
+
     public Mp3Sound(ISettingsService<SoundConfig> settingsService)
     {
         _settingsService = settingsService;
@@ -58,7 +58,7 @@ internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
                 _logger.Trace("Pausing currently playing music before switching audio device.");
                 activeMusicFilePath = _activeMusicFilePath;
                 activeMusicPosition = SDL_mixer.Mix_GetMusicPosition(_activeMusic);
-                SDL_mixer.Mix_HaltMusic();
+                _ = SDL_mixer.Mix_HaltMusic();
                 SDL_mixer.Mix_FreeMusic(_activeMusic);
                 _activeMusic = IntPtr.Zero;
                 _activeMusicFilePath = null;
@@ -113,7 +113,7 @@ internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
 
     public void Dispose()
     {
-        SDL_mixer.Mix_HaltMusic();
+        _ = SDL_mixer.Mix_HaltMusic();
         SDL_mixer.Mix_CloseAudio();
         SDL_mixer.Mix_Quit();
         SDL.SDL_Quit();
@@ -176,8 +176,10 @@ internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
             _logger.Warn($"MP3 decoder support is not available. {SDL_mixer.Mix_GetError()}");
         }
 
-        SDL_mixer.Mix_AllocateChannels(8);
-        SDL_mixer.Mix_VolumeMusic(DefaultMusicVolume);
+        int channels = SDL_mixer.Mix_AllocateChannels(8);
+        _logger.Trace($"Allocated {channels} channels.");
+        int volume = SDL_mixer.Mix_VolumeMusic(DefaultMusicVolume);
+        _logger.Trace($"Changed volume to {volume}");
         _audioInitialized = true;
     }
 
@@ -210,7 +212,11 @@ internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
 
             try
             {
-                SDL_mixer.Mix_PlayMusic(_activeMusic, 0);
+                if (SDL_mixer.Mix_PlayMusic(_activeMusic, 0) != 0)
+                {
+                    _logger.Warn($"Failed to play music. {SDL_mixer.Mix_GetError()}");
+                    return;
+                }
 
                 while (!ct.IsCancellationRequested && SDL_mixer.Mix_PlayingMusic() == 1)
                 {
@@ -221,7 +227,7 @@ internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
 
                 if (ct.IsCancellationRequested)
                 {
-                    SDL_mixer.Mix_HaltMusic();
+                    _ = SDL_mixer.Mix_HaltMusic();
                 }
             }
             finally
@@ -236,7 +242,7 @@ internal sealed class Mp3Sound : IPlaySound, IManageSoundDevice, IDisposable
         }
         catch (OperationCanceledException)
         {
-            SDL_mixer.Mix_HaltMusic();
+            _ = SDL_mixer.Mix_HaltMusic();
         }
         finally
         {

@@ -6,16 +6,16 @@ using TrainingHelper.Sdl.Settings;
 
 namespace TrainingHelper.Sdl;
 
-internal class SDLSound : IDisposable, IPlaySound, IManageSoundDevice
+internal sealed class SDLSound : IDisposable, IPlaySound, IManageSoundDevice
 {
     public IReadOnlyCollection<string> SoundDevicesNames => _soundDevicesNames;
     public string SelectedAudioDevice => _settingsService.Load().DefaultAudioDeviceSelection ?? string.Empty;
-    
-    private double _samplingIndex = 0;
+
+    private double _samplingIndex;
     private SDL.SDL_AudioSpec _haveAudioSpec;
     private uint _soundDeviceId;
-    private double _soundFrequency = 0;
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private double _soundFrequency;
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
     private const double AMPLITUDE = 28000d;
     private readonly List<string> _soundDevicesNames = [];
     private readonly (double Frequency, int Milliseconds)[] _workBreakJingle =

@@ -20,7 +20,7 @@ namespace TrainingHelper.App;
 public partial class App : Application
 {
     private readonly JsonSettingsService<AppSettings> _jsonSettingsService;
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
     private readonly List<IPlugin> plugins = [];
 
     public App()

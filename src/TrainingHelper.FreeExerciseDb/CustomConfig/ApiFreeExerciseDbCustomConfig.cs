@@ -3,7 +3,7 @@ using TrainingHelper.FreeExerciseDb.GUI.Models;
 
 namespace TrainingHelper.FreeExerciseDb.CustomConfig;
 
-internal class ApiFreeExerciseDbCustomConfig : FreeExerciseDbCustomConfig, IRoundCustomConfig
+internal sealed class ApiFreeExerciseDbCustomConfig : FreeExerciseDbCustomConfig, IRoundCustomConfig, IDisposable
 {
     public string Id => "ApiFreeExerciseDbCustomConfig";
 
@@ -28,6 +28,11 @@ internal class ApiFreeExerciseDbCustomConfig : FreeExerciseDbCustomConfig, IRoun
         _httpClient?.Dispose();
         _httpClient = null;
         return base.Deactivate();
+    }
+
+    public void Dispose()
+    {
+        Deactivate();
     }
 
     protected override IConfigureExerciseModel GetModel()

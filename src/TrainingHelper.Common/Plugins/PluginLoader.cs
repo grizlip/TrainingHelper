@@ -8,7 +8,7 @@ public class PluginLoader : IPluginLoader
 {
     private readonly Dictionary<string, JsonSettingsService<PluginManifest>> _availableManifests = new Dictionary<string, JsonSettingsService<PluginManifest>>();
     private readonly ISharedAssemblyPolicy _sharedAssemblyPolicy;
-    private static readonly ILogger _logger = LogManager.GetCurrentClassLogger();
+    private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
     public PluginLoader(string pluginsDirectory, ISharedAssemblyPolicy? sharedAssemblyPolicy = null)
     {
@@ -74,7 +74,7 @@ public class PluginLoader : IPluginLoader
     {
         var pluginLoadContext = new PluginLoadContext(pluginPath, _sharedAssemblyPolicy);
         var assembly = pluginLoadContext.LoadFromAssemblyName(new AssemblyName(Path.GetFileNameWithoutExtension(pluginPath)));
-        
+
         foreach (var type in assembly.GetTypes())
         {
             if (typeof(T).IsAssignableFrom(type) && !type.IsInterface && !type.IsAbstract)

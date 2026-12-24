@@ -1,9 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TrainingHelper.App.Models;
@@ -11,34 +6,59 @@ using TrainingHelper.Common.Exercise;
 
 namespace TrainingHelper.App.ViewModels;
 
-internal partial class RoundViewModel : ObservableObject
+internal sealed partial class RoundViewModel : ObservableObject
 {
     [ObservableProperty]
-    private TimeSpan _interval;
+    public partial TimeSpan Interval
+    {
+        get;
+        set;
+    }
+
 
     [ObservableProperty]
-    private TimeSpan _break;
+    public partial TimeSpan Break
+    {
+        get;
+        set;
+    }
+
 
     [ObservableProperty]
-    private bool _work;
+    public partial bool Work
+    {
+        get;
+        set;
+    }
+    [ObservableProperty]
+    public partial int Repetitions { get; set; } = 1;
+
 
     [ObservableProperty]
-    private int _repetitions = 1;
+    public partial Control? CustomConfigControl
+    {
+        get;
+        set;
+    }
+
 
     [ObservableProperty]
-    private Control? _customConfigControl;
+    public partial ObservableCollection<IRoundCustomConfig> CustomRoundsConfigs { get; set; } = [];
+
 
     [ObservableProperty]
-    private ObservableCollection<IRoundCustomConfig> _customRoundsConfigs = [];
+    public partial IRoundCustomConfig RoundCustomConfig
+    {
+        get;
+        set;
+    }
 
-    [ObservableProperty]
-    private IRoundCustomConfig _roundCustomConfig;
 
     public RoundViewModel(TimeSpan interval, TimeSpan breakTime, bool work, IEnumerable<IRoundCustomConfig> customRoundConfigs)
     {
-        _interval = interval;
-        _break = breakTime;
-        _work = work;
+        Interval = interval;
+        Break = breakTime;
+        Work = work;
         CustomRoundsConfigs = new ObservableCollection<IRoundCustomConfig>(customRoundConfigs)
         {
             new NoneRoundCustomConfigFactory()
